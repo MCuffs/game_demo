@@ -270,7 +270,7 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
   <div class="app" id="app-te">
     <div id="te-wrap">
       <div id="te-head"><h2>📊 TE Live</h2><div class="sub">이벤트 스트림 · first_eCPM 세그먼트 · Engagement 발송</div></div>
-      <div id="te-seg">유저: <b id="te-user"></b><br>첫 광고 eCPM: <b id="te-ecpm">-</b> · 세그먼트: <b id="te-segv">미판정</b><br>수신 오퍼: <b id="te-offers">0</b>건 · 구매: <b id="te-purch">$0.00</b></div>
+      <div id="te-seg">유저: <b id="te-user"></b><br>첫 광고 eCPM: <b id="te-ecpm">-</b> · 세그먼트: <b id="te-segv">미판정</b><br>수신 오퍼: <b id="te-offers">0</b>건 · 구매: <b id="te-purch">$0.00</b><br>A/B 배정: <b id="te-exp">-</b></div>
       <div id="te-log"></div>
     </div>
   </div>
@@ -287,6 +287,7 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
 </div></div>
 </div>
 
+<script src="thinkingdata.umd.min.js"></script>
 <script>
 "use strict";
 /* ==================================================================
@@ -336,8 +337,30 @@ const TD={
     this.events.push(ev); if(this.events.length>200)this.events.shift();
     TE.push(ev);
     Engage.onEvent(name,props);   // 클라이언트 트리거 판정 (로컬)
+    if(TESDK){                    // 실제 TE 프로젝트로 전송 (게임별 APP_ID 라우팅)
+      try{
+        const inst=(props.game==="bulldozer"||(!props.game&&curApp==="bd"))?TESDK.bd:TESDK.xp;
+        inst.track(name,props);
+      }catch(e){}
+    }
   }
 };
+
+/* 실제 TE JS SDK — 프로젝트별 APP_ID로 이벤트 실전송 */
+const TESDK=(function(){
+  try{
+    thinkingdata.init({
+      appId:"575f65242dce461e9753b99adcb9512c",              // XP Hero (project 6)
+      serverUrl:"https://supercent-kr-receiver.thinkingai.io",
+      showLog:false
+    });
+    thinkingdata.identify(TD.distinctId);
+    const bd=thinkingdata.initInstance("te_bd",
+      {appId:"1677e8b6b39a4cf485151bba0dd71b14"});           // Bulldozer (project 5)
+    if(bd&&bd.identify)bd.identify(TD.distinctId);
+    return {xp:thinkingdata,bd:bd||thinkingdata};
+  }catch(e){console.warn("TE SDK init 실패",e);return null;}
+})();
 
 /* first_eCPM 유저 프로파일: 이 데모 유저의 '광고 가치'는 세션마다 랜덤 생성.
    실제 분포를 흉내: 로그정규. 첫 광고 eCPM으로 S1~S4 판정 (PoC 시나리오 기준). */
@@ -368,9 +391,38 @@ const Engage={
 
   /* 트리거 → 오퍼 (전원 동일, 차등 없음) */
   offers:{
-    first_session_end:["starterpack","스타터 팩",1.99,"🎁"],
     boss_first_win:["leveluppass","레벨업 패스",9.99,"🎫"],
     zone2:["orebundle","광석 번들",4.99,"🪨"]
+  },
+
+  /* 콘솔에 실제 생성된 클라이언트 트리거 A/B 작업 미러 (웹은 트리거 SDK 미지원 → 동일 규칙 재현) */
+  TASKS:{
+    "0086":{game:"xp",sku:"starterpack",nm:"레벨업 축하 스타터 팩",price:1.99,icon:"🎁",trigger:"level_up",taskName:"demo_xp_levelup_momentum_ab"},
+    "0087":{game:"bd",sku:"goldrush",nm:"골드러시 팩",price:4.99,icon:"💰",trigger:"shop_buy",taskName:"demo_bd_repurchase_chain_ab"}
+  },
+  expGroup(taskId){                              // distinct_id 기반 결정적 50:50 분할
+    let h=0; const str=TD.distinctId+":"+taskId;
+    for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+    return h%100<50?"대조군":"노출군";
+  },
+  fireTask(taskId){
+    const t=this.TASKS[taskId]; if(!t||curApp!==t.game)return;
+    this._taskShown=this._taskShown||{};
+    if(this._taskShown[taskId])return;           // 세션당 1회 빈도 제어
+    this._taskShown[taskId]=1;
+    const grp=this.expGroup(taskId);
+    if(grp==="대조군"){
+      TD.track("ops_suppressed",{ops_task_id:taskId,exp_group:grp,trigger:t.trigger});
+      toast("🧪 "+taskId+" 대조군 배정 — 오퍼 미노출");
+      return;
+    }
+    TD.track("ops_delivered",{ops_task_id:taskId,exp_group:grp,trigger:t.trigger,sku:t.sku,price:t.price});
+    const lines=taskId==="0086"?"레벨업 기념 한정 오퍼!<br>지금이 가장 저렴합니다":"구매 감사 한정 찬스!<br>골드 대량 지급";
+    setTimeout(()=>this.showOffer(t.trigger,t.sku,t.nm,t.price,t.icon,this.segment()||"-",{lines}),700);
+  },
+  chainRepurchase(props){
+    if(props.sku==="goldrush")return;            // 후속 오퍼 구매로 재발화 방지
+    TD.track("shop_buy",{sku:props.sku,price:props.price});
   },
 
   onEvent(name,props){
@@ -378,7 +430,9 @@ const Engage={
     if(name==="ad_impression") this.judge(props.ecpm);
     if(name==="boss_kill"&&props.action==="first_win") this.fire("boss_first_win");
     if(name==="zone_unlock"&&props.zone===2) this.fire("zone2");
-    if(name==="session_end") this.fire("first_session_end");
+    if(name==="level_up") this.fireTask("0086");
+    if(name==="shop_buy") this.fireTask("0087");
+    if(name==="in_app_purchase"&&curApp==="bd") this.chainRepurchase(props);
   },
 
   fire(trigger){
@@ -442,6 +496,7 @@ const TE={
     $("te-ecpm").textContent=Engage.state.firstEcpm?("$"+Engage.state.firstEcpm):"-";
     $("te-segv").textContent=Engage.state.seg||"미판정";
     $("te-offers").textContent=Object.keys(Engage.state.shown||{}).length;
+    $("te-exp").textContent="0086 "+Engage.expGroup("0086")+" · 0087 "+Engage.expGroup("0087");
     const sum=(Engage.state.purchases||[]).reduce((a,b)=>a+b,0);
     $("te-purch").textContent="$"+sum.toFixed(2);
     const log=$("te-log");
