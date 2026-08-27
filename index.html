@@ -166,6 +166,49 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
 .bfuel{position:absolute;top:206px;left:8px;z-index:40;background:rgba(30,28,24,.72);border-radius:10px;padding:5px 9px;display:flex;align-items:center;gap:6px;color:#fff;width:150px;font-size:13px;}
 .bfuel .fbar{flex:1;height:10px;background:#20261e;border-radius:5px;overflow:hidden;}
 .bfuel .fbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f0a825,#ffe27a);}
+/* XP 디테일 HUD */
+.xtl{position:absolute;top:94px;left:8px;display:flex;gap:6px;z-index:40;}
+.xtl img{width:40px;height:40px;object-fit:contain;cursor:pointer;}
+.xqwrap{position:absolute;top:96px;right:8px;z-index:40;display:flex;flex-direction:column;gap:6px;width:190px;}
+.xqcard{position:relative;height:58px;background:url(assets/ui/ui_quest1.png) no-repeat;background-size:100% 100%;color:#fff;padding:7px 46px 0 62px;}
+.xqcard.q2{background-image:url(assets/ui/ui_quest2.png);}
+.xqcard .qid{font-size:9px;color:#d8c4a0;line-height:1;}
+.xqcard .qtt{font-size:11px;font-weight:800;line-height:1.1;}
+.xqcard .qbr{position:absolute;left:20px;bottom:10px;width:100px;height:9px;background:#20261e;border-radius:5px;overflow:hidden;}
+.xqcard .qbr i{display:block;height:100%;background:linear-gradient(180deg,#6ec1ff,#2e86f0);}
+.xqcard .qbr em{position:absolute;inset:0;font-style:normal;font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.xbl{position:absolute;left:8px;bottom:150px;display:flex;flex-direction:column;gap:8px;z-index:40;}
+.xbl button{width:46px;height:46px;background:rgba(40,36,30,.5);border:2px solid #ffffff3d;border-radius:12px;padding:5px;cursor:pointer;}
+.xbl img{width:100%;height:100%;object-fit:contain;}
+.coinad{position:absolute;left:10px;bottom:292px;z-index:40;width:88px;text-align:center;display:none;cursor:pointer;}
+.coinad img.pile{width:62px;}
+.coinad .vid{position:absolute;top:-6px;left:-2px;width:26px;}
+.coinad .amt{color:#ffe27a;font-weight:900;font-size:15px;text-shadow:0 1px 3px #000;margin-top:-8px;}
+.coinad .tbar{height:9px;background:#3a2c10cc;border-radius:5px;overflow:hidden;margin-top:2px;}
+.coinad .tbar i{display:block;height:100%;background:#f0642a;}
+.mbub{position:absolute;bottom:94px;left:calc(50% - 100px);z-index:41;background:linear-gradient(180deg,#ffe27a,#f0a825);color:#7a4a00;font-weight:900;font-size:12px;padding:3px 12px;border-radius:10px;border:2px solid #fff;display:none;animation:bob .7s infinite alternate;cursor:pointer;}
+@keyframes bob{to{transform:translateY(-4px);}}
+.stagetitle{position:absolute;top:34%;width:100%;text-align:center;z-index:45;pointer-events:none;opacity:0;transition:opacity .6s;color:#fffffff0;text-shadow:0 2px 10px #0009;}
+.stagetitle b{display:block;font-size:25px;} .stagetitle span{font-size:19px;font-weight:800;opacity:.85;}
+.herolabel{position:absolute;z-index:39;pointer-events:none;text-align:center;width:84px;margin-left:-42px;}
+.herolabel b{font-size:13px;color:#fff;text-shadow:0 1px 3px #000;}
+.herolabel .hb{height:6px;background:#000a;border-radius:3px;overflow:hidden;margin-top:1px;}
+.herolabel .hb i{display:block;height:100%;width:100%;background:#39d353;}
+.dmg.crit{color:#ff5d5d;font-size:21px;}
+/* 패배/부활 */
+.defeat{position:absolute;inset:0;z-index:700;background:rgba(40,4,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+.defeat img.sw{width:170px;}
+.defeat .ttl{background:linear-gradient(180deg,#e05a7a,#b02a4a);color:#fff;font-size:25px;font-weight:900;padding:7px 58px;border-radius:8px;border:3px solid #f0a0b5;}
+.defeat .ask{color:#ffd94d;font-weight:900;font-size:18px;}
+.defeat .ring{width:126px;height:126px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px;font-weight:900;background:conic-gradient(#ff6a3a var(--pct,100%),#5a1020 0);position:relative;}
+.defeat .ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:#2a060c;}
+.defeat .ring b{position:relative;}
+.defeat .warn{color:#ffd0da;font-size:13px;}
+.defeat .btns{display:flex;gap:12px;margin-top:4px;}
+.defeat .btns .b{position:relative;cursor:pointer;}
+.defeat .btns img{width:148px;display:block;}
+.defeat .btns .lb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#5b3b00;font-size:16px;gap:6px;}
+.defeat .giveup{color:#ffffffaa;font-size:15px;margin-top:8px;cursor:pointer;}
 
 /* 광고 오버레이 */
 #adview{position:absolute;inset:0;z-index:700;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);}
@@ -227,7 +270,27 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
       <div class="xcur"><img class="cico" src="assets/ui/xp_ico_coin.png"> <b id="xp-gold">375</b></div>
       <div class="xcur"><img class="cico" src="assets/ui/xp_ico_gem.png"> <b id="xp-gem">55</b></div>
     </div>
-    <div class="xquest"><div class="qt">🕷️ <span id="xp-qname">거미 처치</span></div><div class="qbar"><i id="xp-qfill"></i><em id="xp-qtxt">0/15</em></div></div>
+    <div class="xtl">
+      <img src="assets/ui/ui_menu.png" onclick="toast('메뉴는 준비 중입니다')">
+      <img src="assets/ui/ui_pass.png" onclick="toast('PASS는 준비 중입니다')">
+      <img src="assets/ui/ui_xpbtn.png" onclick="toast('XP 부스트는 준비 중입니다')">
+    </div>
+    <div class="xqwrap">
+      <div class="xqcard"><div class="qid">60</div><div class="qtt">몬스터 처치</div><div class="qbr"><i id="xp-qfill"></i><em id="xp-qtxt">0/15</em></div></div>
+      <div class="xqcard q2"><div class="qid">10011</div><div class="qtt">무기 합성 1회</div><div class="qbr"><i id="xp-q2fill"></i><em id="xp-q2txt">0/1</em></div></div>
+    </div>
+    <div class="xbl">
+      <button onclick="toast('🎁 이벤트는 준비 중입니다')"><img src="assets/ui/ic_gift.png"></button>
+      <button onclick="toast('🗝️ 지도는 준비 중입니다')"><img src="assets/ui/ic_key.png"></button>
+      <button onclick="toast('📦 보물상자는 준비 중입니다')"><img src="assets/ui/ic_chest2.png"></button>
+    </div>
+    <div class="coinad" id="xp-coinad" onclick="XP.coinAdClick()">
+      <img class="vid" src="assets/ui/ic_video.png"><img class="pile" src="assets/ui/ic_coins.png">
+      <div class="amt" id="xp-coinad-amt">1.2K</div><div class="tbar"><i id="xp-coinad-bar"></i></div>
+    </div>
+    <div class="mbub" id="xp-mbub" onclick="XP.weaponMenu()">합성!</div>
+    <div class="stagetitle" id="xp-stagetitle"><b></b><span></span></div>
+    <div class="herolabel" id="xp-herolabel"><b>Lv.1</b><div class="hb"><i></i></div></div>
     <div class="xleft">
       <button class="xsq img tall" onclick="XP.showPack()"><img src="assets/ui/xp_btn_pack.png" alt="초특가 패키지"></button>
       <button class="xsq img tall" onclick="Engage.playRewardAd('xp','골드 +300')"><img src="assets/ui/xp_btn_adlite.png" alt="광고 보상"></button>
@@ -236,7 +299,7 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
     <div class="xbot">
       <button class="xb img" onclick="XP.upgrade()"><img src="assets/ui/xp_bot_arrow.png" alt="강화"><span class="cost" id="xp-upc">100</span></button>
       <button class="xb img" onclick="XP.weaponMenu()"><img src="assets/ui/xp_bot_sword.png" alt="무기"></button>
-      <button class="xb img big" onclick="XP.summon()"><img src="assets/ui/xp_bot_anvil.png" alt="소환"></button>
+      <button class="xb img big" onclick="XP.craftMenu()"><img src="assets/ui/xp_bot_anvil.png" alt="무기 제작"></button>
       <button class="xb img" onclick="toast('🏰 던전은 준비 중입니다')"><img src="assets/ui/xp_bot_tower.png" alt="던전"></button>
       <button class="xb img" onclick="toast('🛒 상점은 준비 중입니다')"><img src="assets/ui/xp_bot_shop.png" alt="상점"></button>
     </div>
@@ -270,7 +333,7 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
   <div class="app" id="app-te">
     <div id="te-wrap">
       <div id="te-head"><h2>📊 TE Live</h2><div class="sub">이벤트 스트림 · first_eCPM 세그먼트 · Engagement 발송</div></div>
-      <div id="te-seg">유저: <b id="te-user"></b><br>첫 광고 eCPM: <b id="te-ecpm">-</b> · 세그먼트: <b id="te-segv">미판정</b><br>수신 오퍼: <b id="te-offers">0</b>건 · 구매: <b id="te-purch">$0.00</b><br>A/B 배정: <b id="te-exp">-</b></div>
+      <div id="te-seg">유저: <b id="te-user"></b><br>첫 광고 eCPM: <b id="te-ecpm">-</b> · 세그먼트: <b id="te-segv">미판정</b><br>수신 오퍼: <b id="te-offers">0</b>건 · 구매: <b id="te-purch">$0.00</b><br>A/B 배정: <b id="te-exp">-</b><br>원격 구성: <b id="te-rc">-</b></div>
       <div id="te-log"></div>
     </div>
   </div>
@@ -362,6 +425,35 @@ const TESDK=(function(){
   }catch(e){console.warn("TE SDK init 실패",e);return null;}
 })();
 
+/* 원격 구성 폴러 — 콘솔의 클라이언트 트리거 작업(진행중)을 5초마다 실수신 */
+const RC={
+  apps:{xp:"575f65242dce461e9753b99adcb9512c",bd:"1677e8b6b39a4cf485151bba0dd71b14"},
+  raw:{xp:null,bd:null},
+  keys(game){const r=this.raw[game];return r?Object.keys(r).length:0;},
+  findDeep(obj,keys){        // 구성 트리에서 콘텐츠 후보 오브젝트 탐색
+    if(!obj||typeof obj!=="object")return null;
+    if(keys.some(k=>k in obj))return obj;
+    for(const v of Object.values(obj)){const f=this.findDeep(v,keys);if(f)return f;}
+    return null;
+  },
+  async pull(game){
+    try{
+      const r=await fetch("https://supercent-kr-receiver.thinkingai.io/v1/remote-config/config?appid="
+        +this.apps[game]+"&distinct_id="+encodeURIComponent(TD.distinctId));
+      const j=await r.json();
+      const prev=JSON.stringify(this.raw[game]||{});
+      this.raw[game]=j;
+      if(Object.keys(j).length&&JSON.stringify(j)!==prev){
+        console.log("[RC]",game,j);
+        TD.track("remote_config_received",{game,keys:Object.keys(j).join(",").slice(0,120)});
+        toast("📡 콘솔 원격 전략 수신 ("+game+")");
+      }
+    }catch(e){}
+  },
+  start(){this.pull("xp");this.pull("bd");setInterval(()=>{this.pull("xp");this.pull("bd");},5000);}
+};
+RC.start();
+
 /* first_eCPM 유저 프로파일: 이 데모 유저의 '광고 가치'는 세션마다 랜덤 생성.
    실제 분포를 흉내: 로그정규. 첫 광고 eCPM으로 S1~S4 판정 (PoC 시나리오 기준). */
 const AdSim={
@@ -416,9 +508,16 @@ const Engage={
       toast("🧪 "+taskId+" 대조군 배정 — 오퍼 미노출");
       return;
     }
-    TD.track("ops_delivered",{ops_task_id:taskId,exp_group:grp,trigger:t.trigger,sku:t.sku,price:t.price});
-    const lines=taskId==="0086"?"레벨업 기념 한정 오퍼!<br>지금이 가장 저렴합니다":"구매 감사 한정 찬스!<br>골드 대량 지급";
-    setTimeout(()=>this.showOffer(t.trigger,t.sku,t.nm,t.price,t.icon,this.segment()||"-",{lines}),700);
+    // 원격 구성 우선: 콘솔에서 내려온 콘텐츠(sku/price/title)가 있으면 그것으로 오퍼 구성
+    let sku=t.sku,price=t.price,nm=t.nm,src="mirror";
+    const rc=RC.findDeep(RC.raw[t.game],["sku","price","title","context"]);
+    if(rc){
+      sku=rc.sku||sku; price=parseFloat(rc.price)||price; nm=rc.title||nm; src="console";
+      if(rc.context){try{const c=JSON.parse(rc.context);sku=c.sku||sku;price=parseFloat(c.price)||price;}catch(e){}}
+    }
+    TD.track("ops_delivered",{ops_task_id:taskId,exp_group:grp,trigger:t.trigger,sku,price,config_source:src});
+    const lines=(src==="console"?"[콘솔 실전송 구성]<br>":"")+(taskId==="0086"?"레벨업 기념 한정 오퍼!":"구매 감사 한정 찬스!");
+    setTimeout(()=>this.showOffer(t.trigger,sku,nm,price,t.icon,this.segment()||"-",{lines}),700);
   },
   chainRepurchase(props){
     if(props.sku==="goldrush")return;            // 후속 오퍼 구매로 재발화 방지
@@ -497,6 +596,7 @@ const TE={
     $("te-segv").textContent=Engage.state.seg||"미판정";
     $("te-offers").textContent=Object.keys(Engage.state.shown||{}).length;
     $("te-exp").textContent="0086 "+Engage.expGroup("0086")+" · 0087 "+Engage.expGroup("0087");
+    $("te-rc").textContent="xp "+RC.keys("xp")+"키 · bd "+RC.keys("bd")+"키 (5초 폴링)";
     const sum=(Engage.state.purchases||[]).reduce((a,b)=>a+b,0);
     $("te-purch").textContent="$"+sum.toFixed(2);
     const log=$("te-log");

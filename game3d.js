@@ -85,6 +85,13 @@ function makeLights(scene, size) {
   return sun;
 }
 const TL = new THREE.TextureLoader();
+const SPRTEX = {};
+function spr(url, w, h) {
+  if (!SPRTEX[url]) { const t = TL.load(url); t.colorSpace = THREE.SRGBColorSpace; SPRTEX[url] = t; }
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPRTEX[url], transparent: true }));
+  m.scale.set(w, h || w, 1);
+  return m;
+}
 function imgTexture(url, rx, ry) {
   const t = TL.load(url);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -188,11 +195,18 @@ window.XP = {
     this.splash();
     this.buildOrbit();
     this.ensureMobs();
+    this.heroMax = 100 + this.st.lv * 10;
+    this.heroHp = this.heroMax;
+    this.adRevives = 3;
+    this.dead = false;
+    this.invulnT = 0;
+    this.coinAdT = 20; this.coinAdShow = 0;
+    this.fxs = this.fxs || [];
     this.run = true;
     this._prev = performance.now();
     this.loop();
     this.hud();
-    setTimeout(() => this.offlineCheck(), 2400);
+    setTimeout(() => { this.offlineCheck(); this.stageTitle(); }, 2000);
   },
   leave() {
     this.run = false;
@@ -288,6 +302,26 @@ window.XP = {
     const signPost = cyl(0.09, 0.09, 1.1, 0x8a5a2a); signPost.position.set(4.6, 0.55, 11);
     const signBoard = box(1.3, 0.7, 0.12, 0xa8743a); signBoard.position.set(4.6, 1.25, 11); signBoard.rotation.y = -0.4;
     scene.add(signPost, signBoard);
+    // NPC·대장간·데코 (디테일 시트 빌보드)
+    const addSpr = (url, x, z, w, h, y) => {
+      const sp = spr("assets/ui/" + url + ".png", w, h || w);
+      sp.position.set(x, y !== undefined ? y : (h || w) / 2, z);
+      scene.add(sp); return sp;
+    };
+    addSpr("sp_wizard", 3.4, 12.6, 2.2, 2.5);
+    addSpr("sp_smith", -4.8, 10.8, 2.3, 2.0);
+    addSpr("sp_furnace", -6.4, 9.6, 2.4, 3.0);
+    addSpr("sp_anvil", -3.2, 12.3, 1.8, 1.6);
+    addSpr("sp_chest", 5.4, 10.4, 2.2, 2.0);
+    addSpr("sp_stump", -7.6, 5, 2.0, 1.7);
+    addSpr("sp_crystal", 8.6, -3, 1.8, 2.0);
+    addSpr("sp_barrel", 6.5, 13.2, 1.2, 1.3);
+    addSpr("sp_lantern", -1.8, 9.4, 1.0, 1.8);
+    addSpr("sp_fence", 1.8, 16.8, 2.5, 1.5);
+    addSpr("sp_pine", -9.5, -7, 2.2, 2.8);
+    addSpr("sp_pine", 10.5, 13, 1.9, 2.4);
+    addSpr("sp_skull", 7.8, -14, 1.4, 1.2);
+    addSpr("sp_mushdeco", -6.8, -9, 1.5, 1.4);
 
     // 히어로
     const hero = new THREE.Group();
@@ -391,6 +425,11 @@ window.XP = {
     }
     if (merged) {
       this.st.weapons.sort((a, b) => b - a);
+      if (!this.q2Done) {
+        this.q2Done = true; this.st.gem += 10;
+        TD.track("quest_complete", { quest: "무기 합성 1회", reward: "gem10" });
+        toast("✅ 퀘스트 완료! 💎10 지급");
+      }
       this.buildOrbit(); this.save(); this.hud();
       toast("✨ 합성 완료! " + merged + "회");
     } else toast("같은 품질 3개가 필요합니다");
@@ -406,6 +445,93 @@ window.XP = {
     TD.track("weapon_summon", { tier: QUAL[tier][0] });
     this.buildOrbit(); this.save(); this.hud();
     toast("⚒️ " + QUAL[tier][0] + " 무기 획득!");
+  },
+
+  themeNames: ["푸른 초원", "타오르는 사막", "얼어붙은 설원"],
+  stageTitle() {
+    const el = $("xp-stagetitle");
+    el.querySelector("b").textContent = "스테이지 " + this.st.stage;
+    el.querySelector("span").textContent = this.themeNames[(this.st.stage - 1) % 3];
+    el.style.opacity = 1;
+    setTimeout(() => el.style.opacity = 0, 1700);
+  },
+  spawnFx(url, pos, size, life) {
+    const f = spr("assets/ui/" + url + ".png", size, size);
+    f.position.copy(pos);
+    this.three.scene.add(f);
+    this.fxs.push({ s: f, life, max: life });
+  },
+  coinAdClick() {
+    if (!this.coinAdShow) return;
+    this._pendingCoinAd = this.coinAdAmt;
+    this.coinAdShow = 0;
+    $("xp-coinad").style.display = "none";
+    Engage.playRewardAd("xp", "골드 " + fmt(this.coinAdAmt));
+  },
+  craftMenu() {
+    const o = gameMenu($("app-xp"), "⚒️ 무기 제작",
+      '<div style="text-align:center;padding:6px 0;">' +
+      '<img src="assets/ui/sp_anvil.png" style="width:120px">' +
+      '<div style="font-size:12px;color:#8a7454;margin:4px 0 12px;">젬 5로 무작위 품질 무기를 제작합니다 (노멀 70% · 파인 25% · 레어 5%)</div>' +
+      '<div id="craftbtn" style="position:relative;display:inline-block;cursor:pointer;"><img src="assets/ui/btn_gem.png" style="width:150px;display:block;"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:20px;text-shadow:0 1px 3px #0007;">5</span></div></div>');
+    o.querySelector("#craftbtn").onclick = () => { o.remove(); this.summon(); };
+  },
+  die() {
+    if (this.dead) return;
+    this.dead = true;
+    TD.track("hero_death", { stage: this.st.stage, level: this.st.lv });
+    const o = document.createElement("div");
+    o.className = "defeat";
+    o.innerHTML = '<img class="sw" src="assets/ui/ui_sword_stone.png">' +
+      '<div class="ttl">패배</div><div class="ask">부활하시겠습니까?</div>' +
+      '<div class="ring"><b id="xp-revcnt">10</b></div>' +
+      '<div class="warn">포기하면 가방 아이템의 절반을 잃게 됩니다!</div>' +
+      '<div class="btns">' +
+      '<div class="b" id="xp-revad"><img src="assets/ui/btn_video.png"><span class="lb">무료 ' + this.adRevives + '/3</span></div>' +
+      '<div class="b" id="xp-revgem"><img src="assets/ui/btn_gem.png"><span class="lb" style="color:#fff;text-shadow:0 1px 3px #0007;">30</span></div></div>' +
+      '<div class="giveup">포기하기...</div>';
+    $("app-xp").appendChild(o);
+    let cnt = 10;
+    const ring = o.querySelector(".ring");
+    const tm = setInterval(() => {
+      cnt--;
+      o.querySelector("#xp-revcnt").textContent = Math.max(cnt, 0);
+      ring.style.setProperty("--pct", (cnt * 10) + "%");
+      if (cnt <= 0) { clearInterval(tm); this.giveUp(o); }
+    }, 1000);
+    o.querySelector("#xp-revad").onclick = () => {
+      if (this.adRevives <= 0) { toast("무료 부활을 모두 사용했습니다"); return; }
+      clearInterval(tm); this.adRevives--;
+      this._pendingRevive = o;
+      Engage.playRewardAd("xp", "부활");
+    };
+    o.querySelector("#xp-revgem").onclick = () => {
+      if (this.st.gem < 30) { toast("젬이 부족합니다"); return; }
+      clearInterval(tm); this.st.gem -= 30;
+      this.revive("gem", o);
+    };
+    o.querySelector(".giveup").onclick = () => { clearInterval(tm); this.giveUp(o); };
+  },
+  revive(method, overlay) {
+    TD.track("revive", { method, stage: this.st.stage });
+    if (overlay) overlay.remove();
+    this.heroHp = this.heroMax;
+    this.dead = false;
+    this.invulnT = 2.5;
+    this.save(); this.hud();
+    toast("✨ 부활! 2.5초 무적");
+  },
+  giveUp(overlay) {
+    TD.track("give_up", { stage: this.st.stage, bag_lost: Math.ceil(this.st.bag / 2) });
+    if (overlay) overlay.remove();
+    this.st.bag = Math.floor(this.st.bag / 2);
+    this.heroHp = this.heroMax;
+    this.dead = false;
+    this.invulnT = 2;
+    this.three.hero.position.set(0, 0, 11);
+    this.target.set(0, 0, 11);
+    this.save(); this.hud();
+    toast("🏕️ 캠프에서 재정비합니다");
   },
 
   /* ---------- 오프라인 보상 ---------- */
@@ -490,9 +616,15 @@ window.XP = {
   },
   makeMob() {
     const r = Math.random();
-    if (r < 0.5) return this.makeBeetle();
-    if (r < 0.8) return this.makeMush(Math.random() < 0.5 ? 0xf07fb0 : 0x5a9df0);
-    return this.makeBat();
+    let g;
+    if (r < 0.5) g = this.makeBeetle();
+    else if (r < 0.8) g = this.makeMush(Math.random() < 0.5 ? 0xf07fb0 : 0x5a9df0);
+    else g = this.makeBat();
+    const hbg = box(1.1, 0.12, 0.06, 0x1c1c24); hbg.castShadow = false; hbg.position.set(0, 1.95, 0);
+    const hfill = box(1.04, 0.1, 0.08, 0xe0341f); hfill.castShadow = false; hfill.position.set(0, 1.95, 0);
+    g.add(hbg, hfill);
+    g.userData.hpFill = hfill;
+    return g;
   },
   makeBoss() {
     const g = new THREE.Group();
@@ -533,7 +665,7 @@ window.XP = {
 
   splash() {
     const el = document.createElement("div"); el.className = "xsplash";
-    el.innerHTML = '<div class="xlogo"><b>XP</b><i>HERO</i></div><div class="xload"><i></i><span>100%</span></div>';
+    el.innerHTML = '<img src="assets/ui/logo_xphero.png" style="width:230px;margin-bottom:36px"><div class="xload"><i></i><span>100%</span></div>';
     $("app-xp").appendChild(el);
     setTimeout(() => { el.classList.add("out"); setTimeout(() => { el.remove(); this.notice(); }, 420); }, 1300);
   },
@@ -579,6 +711,7 @@ window.XP = {
     $("xp-bossbar").style.display = "none";
     this.st.stage++; this.kills = 0; this.save();
     this.applyTheme();
+    this.stageTitle();
     this.ensureMobs(); this.hud();
   },
   mobDown(m) {
@@ -602,7 +735,10 @@ window.XP = {
     const need = this.st.lv * 40;
     if (this.st.xp >= need) {
       this.st.xp -= need; this.st.lv++;
+      this.heroMax = 100 + this.st.lv * 10;
+      this.heroHp = this.heroMax;
       TD.track("level_up", { level: this.st.lv });
+      if (this.three) this.spawnFx("fx_lvlup", this.three.hero.position.clone().setY(2.6), 2.4, 0.9);
       toast("⬆️ 레벨 업! Lv." + this.st.lv);
     }
     this.hud();
@@ -616,7 +752,9 @@ window.XP = {
   },
   showPack() { Engage.showOffer("special_package", "sunpack", "초특가 패키지", 3.99, "🔫", "-", { img: "assets/ui/xp_gun_art.png", lines: "태양권총 EX 즉시 지급!" }); },
   adReward() {
-    if (this._pendingOffline) {
+    if (this._pendingRevive) { const o = this._pendingRevive; this._pendingRevive = null; this.revive("ad", o); return; }
+    if (this._pendingCoinAd) { this.st.gold += this._pendingCoinAd; toast("🪙 +" + fmt(this._pendingCoinAd)); this._pendingCoinAd = 0; }
+    else if (this._pendingOffline) {
       const g = this._pendingOffline * 2; this._pendingOffline = 0;
       this.st.gold += g; toast("🪙 오프라인 보상 2배! +" + fmt(g));
     } else this.st.gold += 300;
@@ -636,6 +774,9 @@ window.XP = {
     $("xp-qtxt").textContent = k + "/" + this.questN;
     $("xp-bag").textContent = "가방 (" + this.st.bag + "/980)";
     $("xp-upc").textContent = fmt(this.st.upCost);
+    $("xp-q2fill").style.width = (this.q2Done ? 100 : 0) + "%";
+    $("xp-q2txt").textContent = (this.q2Done ? 1 : 0) + "/1";
+    $("xp-mbub").style.display = this.canMerge() ? "block" : "none";
   },
 
   loop() {
@@ -645,6 +786,38 @@ window.XP = {
     const dt = Math.min((now - this._prev) / 1000, 0.05);
     this._prev = now; this._t += dt;
     const T = this.three, hero = T.hero, hp = hero.position;
+
+    if (this.invulnT > 0) this.invulnT -= dt;
+    if (!this.dead) this.heroHp = Math.min(this.heroMax, this.heroHp + dt * (hp.z > 9 ? 16 : 3));
+    // 이펙트 스프라이트
+    this.fxs = this.fxs.filter(f => {
+      f.life -= dt;
+      if (f.life <= 0) { T.scene.remove(f.s); return false; }
+      f.s.material.opacity = f.life / f.max;
+      f.s.scale.multiplyScalar(1 + dt * 1.2);
+      return true;
+    });
+    // 히어로 라벨 (Lv + HP)
+    const lbl = $("xp-herolabel");
+    const pr = project(T.cam, _v.set(hp.x, 3.1, hp.z));
+    lbl.style.left = pr.x + "px"; lbl.style.top = (pr.y - 20) + "px";
+    lbl.querySelector("b").textContent = "Lv." + this.st.lv;
+    lbl.querySelector(".hb i").style.width = (this.heroHp / this.heroMax * 100) + "%";
+    // 코인더미 광고 오퍼 (주기 등장)
+    if (this.coinAdShow > 0) {
+      this.coinAdShow -= dt;
+      $("xp-coinad-bar").style.width = (this.coinAdShow / 15 * 100) + "%";
+      if (this.coinAdShow <= 0) $("xp-coinad").style.display = "none";
+    } else {
+      this.coinAdT -= dt;
+      if (this.coinAdT <= 0) {
+        this.coinAdT = 40; this.coinAdShow = 15;
+        this.coinAdAmt = 200 + this.st.stage * 150 + this.st.lv * 20;
+        $("xp-coinad-amt").textContent = fmt(this.coinAdAmt);
+        $("xp-coinad").style.display = "block";
+      }
+    }
+    if (this.dead) { T.renderer.render(T.scene, T.cam); return; }
 
     const d = _v.set(this.target.x - hp.x, 0, this.target.z - hp.z);
     const dist = d.length();
@@ -684,13 +857,30 @@ window.XP = {
     if (this._acc >= 0.4) {
       this._acc = 0;
       const atk = this.getAtk();
+      let touching = 0;
       this.mobs.forEach(m => {
-        if (m.alive && m.mesh.position.distanceTo(hp) < 3.4) {
-          m.hp -= atk;
-          floatText($("app-xp"), T.cam, m.mesh.position.clone().setY(1.4), atk, "");
+        if (!m.alive) return;
+        const d2 = m.mesh.position.distanceTo(hp);
+        if (d2 < 1.5) touching++;
+        if (d2 < 3.4) {
+          const crit = Math.random() < 0.2;
+          const dmg = crit ? Math.round(atk * 2) : atk;
+          m.hp -= dmg;
+          const ratio = Math.max(m.hp / m.maxHp, 0);
+          if (m.mesh.userData.hpFill) {
+            m.mesh.userData.hpFill.scale.x = Math.max(ratio, 0.02);
+            m.mesh.userData.hpFill.position.x = -(1 - ratio) * 0.52;
+          }
+          this.spawnFx("fx_slash", m.mesh.position.clone().setY(1.0), 1.6, 0.28);
+          floatText($("app-xp"), T.cam, m.mesh.position.clone().setY(1.5), dmg, crit ? "crit" : "");
           if (m.hp <= 0) this.mobDown(m);
         }
       });
+      if (this.boss && this.boss.alive && this.boss.mesh.position.distanceTo(hp) < 3.2) touching += 3;
+      if (!this.dead && this.invulnT <= 0 && touching > 0) {
+        this.heroHp -= 3 * touching;
+        if (this.heroHp <= 0) { this.heroHp = 0; this.die(); }
+      }
       if (this.boss && this.boss.alive && this.boss.mesh.position.distanceTo(hp) < 4.6) {
         this.boss.hp -= atk;
         floatText($("app-xp"), T.cam, this.boss.mesh.position.clone().setY(3), atk, "big");
