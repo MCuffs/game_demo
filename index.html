@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Supercent Demo Phone</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif;overflow:hidden;}
+/* ===== 폰 프레임 ===== */
+#stage{height:100%;display:flex;align-items:center;justify-content:center;}
+#phone{position:relative;width:390px;height:844px;background:#000;border-radius:54px;box-shadow:0 0 0 12px #1c1d24,0 0 0 14px #3a3b45,0 40px 90px rgba(0,0,0,.6);overflow:hidden;transform-origin:center;}
+#screen{position:absolute;inset:0;border-radius:54px;overflow:hidden;background:#000;}
+#notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:900;}
+#statusbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:14px 30px 0;z-index:890;color:#fff;font-size:15px;font-weight:600;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.3);}
+#statusbar .r{display:flex;gap:6px;align-items:center;}
+#homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);z-index:950;cursor:pointer;}
+#homebar::before{content:"";position:absolute;inset:-18px -40px;}
+/* ===== 홈 화면 ===== */
+#home{position:absolute;inset:0;background:linear-gradient(160deg,#2b3a67 0%,#4b3b78 45%,#1d2f55 100%);padding:110px 26px 0;}
+#home .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 14px;}
+.appicon{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
+.appicon .ic{width:62px;height:62px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:transform .1s;}
+.appicon:active .ic{transform:scale(.92);}
+.appicon .nm{font-size:11.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);}
+.appicon .ic img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;pointer-events:none;}
+.appicon.dis .ic{opacity:.45;} .appicon.dis .nm{opacity:.5;}
+#dock{position:absolute;bottom:26px;left:14px;right:14px;height:92px;background:rgba(255,255,255,.16);backdrop-filter:blur(20px);border-radius:28px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;}
+/* ===== 앱 컨테이너 ===== */
+.app{position:absolute;inset:0;background:#000;display:none;z-index:500;transform:scale(.2);opacity:0;transition:transform .28s cubic-bezier(.3,1.2,.4,1),opacity .22s;}
+.app.on{display:block;transform:scale(1);opacity:1;}
+.app canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
+/* ===== 게임 HUD 공통 ===== */
+.hud{position:absolute;top:54px;left:0;right:0;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;z-index:40;pointer-events:none;color:#fff;font-weight:700;}
+.hud .pill{background:rgba(0,0,0,.45);border-radius:20px;padding:5px 12px;font-size:13.5px;display:flex;gap:5px;align-items:center;pointer-events:auto;}
+.gbtns{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:40;}
+.gbtn{background:linear-gradient(180deg,#ffd94d,#f5a623);color:#5b3b00;font-weight:800;font-size:14px;border:none;border-radius:14px;padding:12px 16px;box-shadow:0 4px 0 #b97b12,0 8px 16px rgba(0,0,0,.35);cursor:pointer;}
+.gbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97b12;}
+.gbtn.blue{background:linear-gradient(180deg,#6ec1ff,#2e86f0);color:#fff;box-shadow:0 4px 0 #1a5cb0,0 8px 16px rgba(0,0,0,.35);}
+.gbtn.blue:active{box-shadow:0 1px 0 #1a5cb0;}
+.gbtn:disabled{filter:grayscale(.8);opacity:.6;}
+/* ===== 팝업/오버레이 공통 ===== */
+.ovl{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:600;display:flex;align-items:center;justify-content:center;}
+.card{width:82%;background:linear-gradient(180deg,#6a4bd8,#4a2fae);border-radius:22px;padding:20px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.25);}
+.card h3{font-size:20px;margin-bottom:6px;}
+.card .big{font-size:44px;margin:8px 0;}
+.card .desc{font-size:13.5px;opacity:.9;margin-bottom:12px;line-height:1.5;}
+.card .price{background:linear-gradient(180deg,#7ee081,#2fae4a);border:none;color:#fff;font-size:19px;font-weight:800;border-radius:14px;padding:12px 30px;box-shadow:0 4px 0 #1d7a33;cursor:pointer;}
+.card .price:active{transform:translateY(3px);box-shadow:0 1px 0 #1d7a33;}
+.card .later{display:block;margin:12px auto 0;background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;cursor:pointer;text-decoration:underline;}
+.card .tag{display:inline-block;background:#ff5d7e;font-size:11px;font-weight:800;border-radius:10px;padding:2px 10px;margin-bottom:6px;}
+/* 광고 오버레이 */
+#adview{position:absolute;inset:0;z-index:700;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);}
+#adview .adbox{text-align:center;}
+#adview .spin{font-size:64px;animation:adspin 1.2s linear infinite;display:inline-block;}
+@keyframes adspin{to{transform:rotate(360deg);}}
+#adview .cnt{margin-top:14px;font-size:15px;opacity:.85;}
+#adview .ecpm{margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#8ff0c8;}
+/* 토스트 */
+#toast{position:absolute;top:96px;left:50%;transform:translateX(-50%);background:rgba(20,22,34,.92);color:#fff;font-size:13px;border-radius:12px;padding:9px 16px;z-index:980;display:none;max-width:82%;text-align:center;border:1px solid rgba(255,255,255,.18);}
+/* ===== TE Live 앱 ===== */
+#app-te{background:#101528;}
+#te-wrap{position:absolute;inset:0;padding:96px 0 40px;display:flex;flex-direction:column;color:#e8ebf7;}
+#te-head{padding:0 18px 10px;}
+#te-head h2{font-size:19px;} #te-head .sub{font-size:12px;color:#8b93ad;}
+#te-seg{margin:8px 18px;background:#1a2140;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;}
+#te-seg b{color:#8ff0c8;}
+#te-log{flex:1;overflow-y:auto;margin:4px 10px 0;padding:0 8px;}
+.ev{background:#171d36;border:1px solid #262f55;border-radius:10px;padding:8px 11px;margin-bottom:7px;font-size:12px;}
+.ev .en{font-weight:700;color:#9fb4ff;} .ev .ep{color:#8b93ad;font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all;}
+.ev.hl{border-color:#2fae4a;background:#12241c;} .ev.hl .en{color:#7ee081;}
+@media (max-width:420px){#stage{align-items:stretch;}#phone{width:100vw;height:100vh;border-radius:0;box-shadow:none;transform:none;}#screen{border-radius:0;}}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="phone"><div id="screen">
+
+  <!-- 상태바 / 노치 / 홈바 -->
+  <div id="notch"></div>
+  <div id="statusbar"><span id="clock">9:41</span><span class="r">▮▮▮▯ 5G 🔋</span></div>
+  <div id="homebar" title="홈으로"></div>
+
+  <!-- 홈 화면 -->
+  <div id="home">
+    <div class="grid">
+      <div class="appicon" onclick="openApp('xp')"><div class="ic"><img src="icon-xphero.jpg" alt="XP Hero"></div><div class="nm">XP Hero</div></div>
+      <div class="appicon" onclick="openApp('bd')"><div class="ic"><img src="icon-bulldozer.jpg" alt="Bulldozer Master"></div><div class="nm">Bulldozer</div></div>
+      <div class="appicon" onclick="openApp('te')"><div class="ic" style="background:linear-gradient(160deg,#4c5be0,#2b3a9e)">📊</div><div class="nm">TE Live</div></div>
+      <div class="appicon dis"><div class="ic" style="background:linear-gradient(160deg,#5ad0a6,#2a9d76)">💬</div><div class="nm">Messages</div></div>
+      <div class="appicon dis"><div class="ic" style="background:linear-gradient(160deg,#c86dd7,#8e44ad)">📷</div><div class="nm">Camera</div></div>
+      <div class="appicon dis"><div class="ic" style="background:linear-gradient(160deg,#f8d,#e6b)">🎵</div><div class="nm">Music</div></div>
+      <div class="appicon dis"><div class="ic" style="background:linear-gradient(160deg,#7fb3ff,#3d6fd8)">☁️</div><div class="nm">Weather</div></div>
+      <div class="appicon dis"><div class="ic" style="background:linear-gradient(160deg,#aab3c5,#6b7688)">⚙️</div><div class="nm">Settings</div></div>
+    </div>
+    <div id="dock">
+      <div class="appicon" onclick="openApp('xp')"><div class="ic"><img src="icon-xphero.jpg" alt="XP Hero"></div></div>
+      <div class="appicon" onclick="openApp('bd')"><div class="ic"><img src="icon-bulldozer.jpg" alt="Bulldozer Master"></div></div>
+      <div class="appicon" onclick="openApp('te')"><div class="ic" style="background:linear-gradient(160deg,#4c5be0,#2b3a9e)">📊</div></div>
+    </div>
+  </div>
+
+  <!-- XP Hero -->
+  <div class="app" id="app-xp">
+    <canvas id="cv-xp"></canvas>
+    <div class="hud">
+      <span class="pill">⚔️ <span id="xp-stage">Stage 1</span></span>
+      <span class="pill">Lv.<span id="xp-lv">1</span></span>
+      <span class="pill">🪙 <span id="xp-gold">0</span></span>
+    </div>
+    <div class="gbtns">
+      <button class="gbtn" id="xp-upg" onclick="XP.upgrade()">⚔️ 무기 강화 (100)</button>
+      <button class="gbtn blue" onclick="Engage.playRewardAd('xp','골드 300')">📺 광고: 골드 +300</button>
+    </div>
+  </div>
+
+  <!-- Bulldozer Master -->
+  <div class="app" id="app-bd">
+    <canvas id="cv-bd"></canvas>
+    <div class="hud">
+      <span class="pill">🚜 Zone <span id="bd-zone">1</span></span>
+      <span class="pill">🪨 <span id="bd-cargo">0</span>/<span id="bd-cap">10</span></span>
+      <span class="pill">💵 <span id="bd-cash">0</span></span>
+    </div>
+    <div class="gbtns">
+      <button class="gbtn" id="bd-upg" onclick="BD.upgrade()">🔧 파워 강화 (50)</button>
+      <button class="gbtn blue" onclick="Engage.playRewardAd('bd','판매가 2배(30초)')">📺 광고: 판매 2배</button>
+    </div>
+  </div>
+
+  <!-- TE Live -->
+  <div class="app" id="app-te">
+    <div id="te-wrap">
+      <div id="te-head"><h2>📊 TE Live</h2><div class="sub">이벤트 스트림 · first_eCPM 세그먼트 · Engagement 발송</div></div>
+      <div id="te-seg">유저: <b id="te-user"></b><br>첫 광고 eCPM: <b id="te-ecpm">-</b> · 세그먼트: <b id="te-segv">미판정</b><br>수신 오퍼: <b id="te-offers">0</b>건 · 구매: <b id="te-purch">$0.00</b></div>
+      <div id="te-log"></div>
+    </div>
+  </div>
+
+  <!-- 광고 뷰 -->
+  <div id="adview"><div class="adbox">
+    <div class="spin">📺</div>
+    <div style="font-size:20px;font-weight:800;margin-top:10px">광고 재생 중...</div>
+    <div class="cnt"><span id="ad-cnt">3</span>초 후 보상</div>
+    <div class="ecpm" id="ad-ecpm"></div>
+  </div></div>
+
+  <div id="toast"></div>
+</div></div>
+</div>
+
+<script>
+"use strict";
+/* ==================================================================
+   유틸
+================================================================== */
+const $=id=>document.getElementById(id);
+function toast(msg,ms){const t=$("toast");t.innerHTML=msg;t.style.display="block";clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display="none",ms||2200);}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":Math.floor(n);}
+function fitPhone(){
+  if(window.innerWidth<=420) { $("phone").style.transform=""; return; }
+  const s=Math.min(1,(window.innerHeight-40)/900,(window.innerWidth-60)/430);
+  $("phone").style.transform="scale("+s+")";
+}
+window.addEventListener("resize",fitPhone); fitPhone();
+(function clock(){const d=new Date();$("clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");setTimeout(clock,15000);})();
+
+/* ==================================================================
+   앱 전환 (홈 ↔ 앱)
+================================================================== */
+let curApp=null;
+function openApp(k){
+  curApp=k;
+  document.querySelectorAll(".app").forEach(a=>a.classList.remove("on"));
+  const el=$("app-"+k); el.style.display="block";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));
+  if(k==="xp") XP.enter(); if(k==="bd") BD.enter(); if(k==="te") TE.render();
+}
+function goHome(){
+  if(!curApp) return;
+  if(curApp==="xp") XP.leave(); if(curApp==="bd") BD.leave();
+  const el=$("app-"+curApp);
+  el.classList.remove("on"); setTimeout(()=>{el.style.display="none";},300);
+  curApp=null;
+}
+$("homebar").addEventListener("click",goHome);
+
+/* ==================================================================
+   TD SDK 목업 — 이벤트 트래킹 + first_eCPM 세그먼트 + Engagement
+   (실제 구조: track → 로컬 트리거 판정 → 오퍼 발송 → 회신)
+================================================================== */
+const TD={
+  distinctId: localStorage.getItem("td_did")||(()=>{const v="demo-"+Math.random().toString(36).slice(2,10);localStorage.setItem("td_did",v);return v;})(),
+  events:[],
+  track(name,props){
+    props=props||{};
+    const ev={name,props,t:new Date()};
+    this.events.push(ev); if(this.events.length>200)this.events.shift();
+    TE.push(ev);
+    Engage.onEvent(name,props);   // 클라이언트 트리거 판정 (로컬)
+  }
+};
+
+/* first_eCPM 유저 프로파일: 이 데모 유저의 '광고 가치'는 세션마다 랜덤 생성.
+   실제 분포를 흉내: 로그정규. 첫 광고 eCPM으로 S1~S4 판정 (PoC 시나리오 기준). */
+const AdSim={
+  userMult: parseFloat(localStorage.getItem("ad_mult"))||(()=>{const v=Math.exp((Math.random()-0.35)*1.1);localStorage.setItem("ad_mult",v.toFixed(3));return v;})(),
+  imp(){ // 광고 1회 노출 → eCPM 산출
+    const base=8+Math.random()*10;                 // 네트워크 낙찰 변동
+    const ecpm=+(base*this.userMult).toFixed(2);
+    TD.track("ad_impression",{ad_format:"rewarded_video",ecpm,revenue:+(ecpm/1000).toFixed(4)});
+    return ecpm;
+  }
+};
+
+const Engage={
+  state: JSON.parse(localStorage.getItem("eng_state")||"{}"), // {firstEcpm, seg, shown:{}, purchases:[], boost}
+  save(){localStorage.setItem("eng_state",JSON.stringify(this.state));},
+
+  /* 세그먼트 판정: 첫 ad_impression의 eCPM 백분위 → S1(상위10)/S2(10~30)/S3(30~60)/S4(하위40) */
+  segment(){return this.state.seg||null;},
+  judge(ecpm){
+    if(this.state.seg) return;
+    // 기준 분포(사전 계산된 모집단 컷오프): P90=22, P70=15, P40=9.5
+    const seg = ecpm>=22?"S1": ecpm>=15?"S2": ecpm>=9.5?"S3":"S4";
+    this.state.firstEcpm=ecpm; this.state.seg=seg; this.save();
+    TD.track("segment_assigned",{first_ecpm:ecpm,segment:seg});
+    toast("📊 first_eCPM 세그먼트 판정: <b>"+seg+"</b> (eCPM $"+ecpm+")");
+  },
+
+  /* 트리거 → 오퍼 (전원 동일, 차등 없음) */
+  offers:{
+    first_session_end:["starterpack","스타터 팩",1.99,"🎁"],
+    boss_first_win:["leveluppass","레벨업 패스",9.99,"🎫"],
+    zone2:["orebundle","광석 번들",4.99,"🪨"]
+  },
+
+  onEvent(name,props){
+    // 트리거 규칙 (로컬 판정 — 클라이언트 트리거와 동일 원리)
+    if(name==="ad_impression") this.judge(props.ecpm);
+    if(name==="boss_kill"&&props.action==="first_win") this.fire("boss_first_win");
+    if(name==="zone_unlock"&&props.zone===2) this.fire("zone2");
+    if(name==="session_end") this.fire("first_session_end");
+  },
+
+  fire(trigger){
+    this.state.shown=this.state.shown||{};
+    if(this.state.shown[trigger]) return;         // 빈도: 트리거당 1회
+    const offer=this.offers[trigger];
+    if(!offer) return;
+    this.state.shown[trigger]=1; this.save();
+    const [sku,nm,price,icon]=offer;
+    const seg=this.segment()||"-";
+    TD.track("ops_delivered",{trigger,segment:seg,sku,price});
+    setTimeout(()=>this.showOffer(trigger,sku,nm,price,icon,seg),600);
+  },
+
+  showOffer(trigger,sku,nm,price,icon,seg){
+    const host=curApp?$("app-"+curApp):$("screen");   // 게임 밖(홈)이면 홈 위에 표시
+    const o=document.createElement("div"); o.className="ovl";
+    o.innerHTML='<div class="card"><span class="tag">한정 오퍼</span><h3>'+nm+'</h3>'+
+      '<div class="big">'+icon+'</div><div class="desc">지금 구매하면 즉시 지급!<br><span style="opacity:.7;font-size:11.5px">trigger: '+trigger+' · sku: '+sku+'</span></div>'+
+      '<button class="price">$'+price.toFixed(2)+'</button><button class="later">나중에</button></div>';
+    o.querySelector(".price").onclick=()=>{
+      TD.track("in_app_purchase",{sku,price,segment:seg,trigger});
+      this.state.purchases=this.state.purchases||[]; this.state.purchases.push(price); this.save();
+      if(curApp==="xp") XP.grant(sku); if(curApp==="bd") BD.grant(sku);
+      o.remove(); toast("✅ 구매 완료: "+nm);
+    };
+    o.querySelector(".later").onclick=()=>{TD.track("ops_dismissed",{sku,trigger});o.remove();};
+    host.appendChild(o);
+  },
+
+  /* 보상형 광고 재생 (eCPM 시뮬레이션 포함) */
+  playRewardAd(game,rewardLabel){
+    const v=$("adview"); v.style.display="flex";
+    let n=3; $("ad-cnt").textContent=n; $("ad-ecpm").textContent="";
+    const tm=setInterval(()=>{
+      n--; $("ad-cnt").textContent=Math.max(n,0);
+      if(n<=0){
+        clearInterval(tm); v.style.display="none";
+        const ecpm=AdSim.imp();
+        $("ad-ecpm").textContent="";
+        toast("💰 보상 지급! (이번 광고 eCPM: $"+ecpm+")");
+        if(game==="xp") XP.adReward(); if(game==="bd") BD.adReward();
+      }
+    },800);
+  }
+};
+
+/* ==================================================================
+   TE Live 화면
+================================================================== */
+const TE={
+  push(ev){ if($("app-te").classList.contains("on")) this.render(); },
+  render(){
+    $("te-user").textContent=TD.distinctId;
+    $("te-ecpm").textContent=Engage.state.firstEcpm?("$"+Engage.state.firstEcpm):"-";
+    $("te-segv").textContent=Engage.state.seg||"미판정";
+    $("te-offers").textContent=Object.keys(Engage.state.shown||{}).length;
+    const sum=(Engage.state.purchases||[]).reduce((a,b)=>a+b,0);
+    $("te-purch").textContent="$"+sum.toFixed(2);
+    const log=$("te-log");
+    log.innerHTML=TD.events.slice(-60).reverse().map(e=>{
+      const hl=/ops_|segment|purchase/.test(e.name)?" hl":"";
+      return '<div class="ev'+hl+'"><span class="en">'+e.name+'</span> <span style="float:right;color:#5a6284;font-size:10.5px">'+e.t.toLocaleTimeString()+'</span><div class="ep">'+JSON.stringify(e.props)+'</div></div>';
+    }).join("");
+  }
+};
+
+/* ==================================================================
+   XP Hero — 스테이지 자동전투 + 탭 공격 + 보스
+================================================================== */
+const XP={
+  cv:null,ctx:null,run:false,
+  st:JSON.parse(localStorage.getItem("xp_state")||"null")||{stage:1,lv:1,xp:0,gold:150,atk:10,upCost:100,cleared:{}},
+  mobs:[],hero:{x:90,hp:100,maxHp:100,anim:0},boss:null,killsNeeded:5,kills:0,fx:[],
+  save(){localStorage.setItem("xp_state",JSON.stringify(this.st));},
+
+  enter(){
+    if(!this.cv){this.cv=$("cv-xp");this.ctx=this.cv.getContext("2d");
+      this.cv.width=390;this.cv.height=844;
+      this.cv.addEventListener("pointerdown",e=>this.tap(e));}
+    TD.track("app_open",{game:"xp_hero"});
+    this.spawnWave(); this.run=true; this.loop();
+    this.hud();
+  },
+  leave(){this.run=false; TD.track("session_end",{game:"xp_hero"}); this.save();},
+
+  spawnWave(){
+    this.mobs=[];this.boss=null;this.kills=0;
+    const isBossStage=true; // 각 스테이지: 잡몹 5 + 보스
+    for(let i=0;i<this.killsNeeded;i++)
+      this.mobs.push({x:430+i*90,y:560,hp:20+this.st.stage*8,maxHp:20+this.st.stage*8,alive:true});
+  },
+  spawnBoss(){
+    const hp=120+this.st.stage*60;
+    this.boss={x:430,y:540,hp,maxHp:hp,alive:true};
+  },
+
+  tap(){ this.hero.anim=6; this.hit(this.st.atk*2); },
+  hit(dmg){
+    const target=this.boss&&this.boss.alive?this.boss:this.mobs.find(m=>m.alive&&m.x<200);
+    if(!target)return;
+    target.hp-=dmg;
+    this.fx.push({x:target.x,y:target.y-60,txt:"-"+Math.floor(dmg),a:1});
+    if(target.hp<=0&&target.alive){
+      target.alive=false;
+      if(target===this.boss) this.bossDown(); else this.mobDown();
+    }
+  },
+  mobDown(){
+    this.kills++;
+    const g=8+this.st.stage*3, x=6+this.st.stage*2;
+    this.st.gold+=g; this.gainXp(x);
+    if(this.kills>=this.killsNeeded) this.spawnBoss();
+  },
+  bossDown(){
+    const first=!this.st.cleared[this.st.stage];
+    TD.track("boss_kill",{action:first?"first_win":"win",type:this.st.stage,stage:this.st.stage});
+    if(first){this.st.cleared[this.st.stage]=1;}
+    TD.track("stage_clear",{stage:this.st.stage});
+    this.st.gold+=40+this.st.stage*15; this.gainXp(30+this.st.stage*8);
+    toast("🏆 Stage "+this.st.stage+" 클리어!");
+    this.st.stage++; this.save(); this.spawnWave(); this.hud();
+  },
+  gainXp(x){
+    this.st.xp+=x;
+    const need=this.st.lv*40;
+    if(this.st.xp>=need){this.st.xp-=need;this.st.lv++;this.st.atk+=3;
+      TD.track("level_up",{level:this.st.lv});toast("⬆️ 레벨 업! Lv."+this.st.lv);}
+    this.hud();
+  },
+  upgrade(){
+    if(this.st.gold<this.st.upCost){toast("골드가 부족합니다");return;}
+    this.st.gold-=this.st.upCost;this.st.atk+=6;
+    TD.track("weapon_upgrade",{atk:this.st.atk,cost:this.st.upCost});
+    this.st.upCost=Math.floor(this.st.upCost*1.5);this.save();this.hud();
+    toast("⚔️ 공격력 +6 (현재 "+this.st.atk+")");
+  },
+  adReward(){this.st.gold+=300;this.save();this.hud();},
+  grant(sku){ this.st.gold+=500; this.st.atk+=10; this.save(); this.hud(); },
+  hud(){
+    $("xp-stage").textContent="Stage "+this.st.stage;
+    $("xp-lv").textContent=this.st.lv;
+    $("xp-gold").textContent=fmt(this.st.gold);
+    $("xp-upg").textContent="⚔️ 무기 강화 ("+fmt(this.st.upCost)+")";
+  },
+
+  loop(){
+    if(!this.run)return;
+    const c=this.ctx,W=390,H=844;
+    // 배경
+    const grd=c.createLinearGradient(0,0,0,H);
+    grd.addColorStop(0,"#2a1f4d");grd.addColorStop(.55,"#3d2a63");grd.addColorStop(1,"#1c1533");
+    c.fillStyle=grd;c.fillRect(0,0,W,H);
+    c.fillStyle="#151027";c.fillRect(0,620,W,224);          // 바닥
+    c.fillStyle="rgba(255,255,255,.05)";
+    for(let i=0;i<5;i++)c.fillRect(30+i*80,240+((i*37)%60),3,3); // 별
+    // 자동 전투 틱
+    this._t=(this._t||0)+1;
+    if(this._t%36===0) this.hit(this.st.atk);
+    // 몹 이동
+    this.mobs.forEach(m=>{if(m.alive&&m.x>200)m.x-=1.2;});
+    if(this.boss&&this.boss.alive&&this.boss.x>230)this.boss.x-=0.9;
+    // 히어로
+    const hy=560+(this.hero.anim>0?-6:0); if(this.hero.anim>0)this.hero.anim--;
+    c.font="66px serif";c.textAlign="center";
+    c.fillText("🦸",this.hero.x,hy);
+    c.font="30px serif";c.fillText("⚔️",this.hero.x+42,hy-8);
+    // 몹
+    this.mobs.forEach(m=>{if(!m.alive)return;
+      c.font="46px serif";c.fillText("👾",m.x,m.y);
+      c.fillStyle="#000a";c.fillRect(m.x-24,m.y-64,48,7);
+      c.fillStyle="#7ee081";c.fillRect(m.x-24,m.y-64,48*Math.max(m.hp/m.maxHp,0),7);});
+    // 보스
+    if(this.boss&&this.boss.alive){const b=this.boss;
+      c.font="96px serif";c.fillText("👹",b.x,b.y);
+      c.fillStyle="#000a";c.fillRect(60,140,W-120,14);
+      c.fillStyle="#ff5d7e";c.fillRect(60,140,(W-120)*Math.max(b.hp/b.maxHp,0),14);
+      c.fillStyle="#fff";c.font="700 13px sans-serif";
+      c.fillText("BOSS · Stage "+this.st.stage,W/2,132);}
+    // 데미지 텍스트
+    this.fx=this.fx.filter(f=>f.a>0);
+    this.fx.forEach(f=>{c.globalAlpha=f.a;c.fillStyle="#ffd94d";c.font="800 22px sans-serif";
+      c.fillText(f.txt,f.x,f.y);f.y-=1.6;f.a-=.03;c.globalAlpha=1;});
+    // 안내
+    c.fillStyle="rgba(255,255,255,.5)";c.font="12.5px sans-serif";
+    c.fillText("화면을 탭하면 강공격!",W/2,806);
+    requestAnimationFrame(()=>this.loop());
+  }
+};
+
+/* ==================================================================
+   Bulldozer Master — 드래그 이동 · 광석 파괴 · 판매 · 업그레이드
+================================================================== */
+const BD={
+  cv:null,ctx:null,run:false,
+  st:JSON.parse(localStorage.getItem("bd_state")||"null")||{cash:0,totalCash:0,power:1,cap:10,upCost:50,zone:1,zone2:false},
+  dozer:{x:195,y:700,tx:195,ty:700,ang:-Math.PI/2},
+  ores:[],cargo:0,boost:0,
+  save(){localStorage.setItem("bd_state",JSON.stringify(this.st));},
+
+  enter(){
+    if(!this.cv){this.cv=$("cv-bd");this.ctx=this.cv.getContext("2d");
+      this.cv.width=390;this.cv.height=844;
+      const mv=e=>{const r=this.cv.getBoundingClientRect();
+        const sx=390/r.width, sy=844/r.height;
+        this.dozer.tx=(e.clientX-r.left)*sx; this.dozer.ty=(e.clientY-r.top)*sy;};
+      this.cv.addEventListener("pointerdown",e=>{this._drag=true;mv(e);});
+      this.cv.addEventListener("pointermove",e=>{if(this._drag)mv(e);});
+      window.addEventListener("pointerup",()=>this._drag=false);
+      this.seed();}
+    TD.track("app_open",{game:"bulldozer"});
+    this.run=true; this.loop(); this.hud();
+  },
+  leave(){this.run=false; TD.track("session_end",{game:"bulldozer"}); this.save();},
+
+  seed(){
+    this.ores=[];
+    for(let r=0;r<6;r++)for(let q=0;q<5;q++){
+      const zone2=r<2;                    // 위쪽 2줄은 Zone 2
+      this.ores.push({x:55+q*70,y:180+r*62,hp:zone2?60:20,maxHp:zone2?60:20,
+        zone:zone2?2:1,val:zone2?15:4,alive:true,em:zone2?"💎":"🪨"});
+    }
+  },
+
+  upgrade(){
+    if(this.st.cash<this.st.upCost){toast("현금이 부족합니다");return;}
+    this.st.cash-=this.st.upCost;this.st.power+=1;this.st.cap+=5;
+    TD.track("upgrade",{power:this.st.power,capacity:this.st.cap,cost:this.st.upCost});
+    this.st.upCost=Math.floor(this.st.upCost*1.7);this.save();this.hud();
+    toast("🔧 파워 "+this.st.power+" · 적재량 "+this.st.cap);
+  },
+  adReward(){this.boost=1800;toast("🔥 30초간 판매가 2배!");},
+  grant(sku){this.st.cash+=200;this.save();this.hud();},
+  tryUnlockZone2(){
+    if(this.st.zone2)return;
+    if(this.st.totalCash>=300){this.st.zone2=true;this.st.zone=2;this.save();
+      TD.track("zone_unlock",{zone:2});toast("⛰️ Zone 2 개방! 다이아 광석 채굴 가능");this.hud();}
+  },
+  hud(){
+    $("bd-zone").textContent=this.st.zone2?"1-2":"1";
+    $("bd-cargo").textContent=this.cargo;$("bd-cap").textContent=this.st.cap;
+    $("bd-cash").textContent=fmt(this.st.cash);
+    $("bd-upg").textContent="🔧 파워 강화 ("+fmt(this.st.upCost)+")";
+  },
+
+  loop(){
+    if(!this.run)return;
+    const c=this.ctx,W=390,H=844,d=this.dozer;
+    // 이동
+    const dx=d.tx-d.x,dy=d.ty-d.y,dist=Math.hypot(dx,dy);
+    if(dist>4){const sp=Math.min(3.2,dist*0.08);d.x+=dx/dist*sp;d.y+=dy/dist*sp;d.ang=Math.atan2(dy,dx);}
+    // 배경
+    c.fillStyle="#9a7b4f";c.fillRect(0,0,W,H);
+    c.fillStyle="#8a6b41";for(let i=0;i<40;i++)c.fillRect((i*97)%W,(i*211)%H,26,10);
+    // Zone2 잠금 표시
+    if(!this.st.zone2){c.fillStyle="rgba(40,40,60,.55)";c.fillRect(0,140,W,140);
+      c.fillStyle="#fff";c.font="700 14px sans-serif";c.textAlign="center";
+      c.fillText("🔒 Zone 2 — 누적 $300 판매 시 개방",W/2,215);}
+    // 판매 존
+    c.fillStyle="rgba(126,224,129,.25)";c.beginPath();c.arc(195,780,54,0,7);c.fill();
+    c.strokeStyle="#7ee081";c.setLineDash([6,6]);c.stroke();c.setLineDash([]);
+    c.fillStyle="#fff";c.font="700 13px sans-serif";c.textAlign="center";c.fillText("판매 존 💵",195,784);
+    // 광석
+    this.ores.forEach(o=>{
+      if(!o.alive)return;
+      if(o.zone===2&&!this.st.zone2){c.globalAlpha=.35;}
+      c.font="34px serif";c.fillText(o.em,o.x,o.y);
+      c.fillStyle="#000a";c.fillRect(o.x-18,o.y-40,36,5);
+      c.fillStyle="#ffd94d";c.fillRect(o.x-18,o.y-40,36*Math.max(o.hp/o.maxHp,0),5);
+      c.globalAlpha=1;
+      // 충돌 → 채굴
+      const dd=Math.hypot(o.x-d.x,o.y-d.y);
+      if(dd<34&&this.cargo<this.st.cap&&(o.zone===1||this.st.zone2)){
+        o.hp-=this.st.power;
+        if(o.hp<=0){o.alive=false;this.cargo=Math.min(this.cargo+ (o.zone===2?3:1),this.st.cap);
+          TD.track("ore_crush",{zone:o.zone,value:o.val});this.hud();
+          setTimeout(()=>{o.alive=true;o.hp=o.maxHp;},6000);}   // 리스폰
+      }
+    });
+    // 판매
+    if(Math.hypot(195-d.x,780-d.y)<54&&this.cargo>0){
+      const mult=this.boost>0?2:1;
+      const gain=this.cargo*6*mult;
+      this.st.cash+=gain;this.st.totalCash+=gain;
+      TD.track("sell",{amount:gain,cargo:this.cargo,boost:mult>1,total_cash:this.st.totalCash});
+      toast("💵 +$"+gain+(mult>1?" (2배!)":""));
+      this.cargo=0;this.save();this.hud();this.tryUnlockZone2();
+    }
+    if(this.boost>0)this.boost--;
+    // 불도저
+    c.save();c.translate(d.x,d.y);c.rotate(d.ang+Math.PI/2);
+    c.font="44px serif";c.textAlign="center";c.fillText("🚜",0,14);c.restore();
+    // 적재 게이지
+    c.fillStyle="#000a";c.fillRect(d.x-22,d.y+28,44,6);
+    c.fillStyle="#6ec1ff";c.fillRect(d.x-22,d.y+28,44*(this.cargo/this.st.cap),6);
+    // 안내
+    c.fillStyle="rgba(255,255,255,.75)";c.font="12.5px sans-serif";
+    c.fillText("드래그로 이동 · 광석에 닿으면 채굴 · 판매 존에서 현금화",W/2,806);
+    requestAnimationFrame(()=>this.loop());
+  }
+};
+
+/* 첫 세션 종료 트리거는 홈 복귀(leave) 시의 session_end가 발화시킴 */
+</script>
+</body>
+</html>
