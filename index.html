@@ -142,6 +142,26 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
 .bbtn.img{width:70px;height:62px;} .bbtn.img.tall{height:70px;}
 .bquest.img{background:url(assets/ui/bd_quest_card.png) center/100% 100% no-repeat;border-radius:0;width:158px;height:80px;padding:0;}
 .bquest.img .bqbar{position:absolute;left:12px;bottom:14px;width:96px;height:12px;background:#20261e;border-radius:6px;}
+/* 게임 내 메뉴 팝업 */
+.gmenu{width:86%;background:#f2e3c8;border:3px solid #9a7b4f;border-radius:18px;overflow:hidden;color:#4a3a2a;}
+.gmenu .mh{background:#6b5136;color:#ffe9b0;font-weight:900;font-size:16.5px;text-align:center;padding:10px 40px;position:relative;}
+.gmenu .mx{position:absolute;right:8px;top:6px;background:#e0341f;border:2px solid #ffb35c;color:#fff;border-radius:9px;width:34px;height:30px;font-weight:900;cursor:pointer;}
+.gmenu .mbody{padding:12px;}
+.mrow{display:flex;align-items:center;gap:10px;background:#fff7e8;border:2px solid #d8c4a0;border-radius:12px;padding:8px 10px;margin-bottom:8px;}
+.mrow .mi{font-size:26px;width:36px;text-align:center;}
+.mrow .mt{flex:1;min-width:0;} .mrow .mt b{font-size:14px;display:block;} .mrow .mt small{color:#8a7454;font-size:11px;line-height:1.3;display:block;}
+.mrow button{background:linear-gradient(180deg,#8fe66a,#3cb52e);border:2px solid #d2ffb0;color:#fff;font-weight:900;border-radius:10px;padding:8px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #237a1a;}
+.mrow button:active{transform:translateY(2px);box-shadow:0 1px 0 #237a1a;}
+.mrow button:disabled{filter:grayscale(.7);opacity:.6;}
+/* 무기 인벤토리 */
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.wslot{background:#fff7e8;border:2.5px solid #d8c4a0;border-radius:12px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:22px;}
+.wslot small{font-size:10px;font-weight:900;}
+.wslot.empty{opacity:.4;font-size:11px;font-weight:700;}
+/* 연료 게이지 */
+.bfuel{position:absolute;top:206px;left:8px;z-index:40;background:rgba(30,28,24,.72);border-radius:10px;padding:5px 9px;display:flex;align-items:center;gap:6px;color:#fff;width:150px;font-size:13px;}
+.bfuel .fbar{flex:1;height:10px;background:#20261e;border-radius:5px;overflow:hidden;}
+.bfuel .fbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f0a825,#ffe27a);}
 
 /* 광고 오버레이 */
 #adview{position:absolute;inset:0;z-index:700;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);}
@@ -211,7 +231,7 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
     <div class="xbag" id="xp-bag">가방 (0/980)</div>
     <div class="xbot">
       <button class="xb img" onclick="XP.upgrade()"><img src="assets/ui/xp_bot_arrow.png" alt="강화"><span class="cost" id="xp-upc">100</span></button>
-      <button class="xb img" onclick="XP.info()"><img src="assets/ui/xp_bot_sword.png" alt="무기"></button>
+      <button class="xb img" onclick="XP.weaponMenu()"><img src="assets/ui/xp_bot_sword.png" alt="무기"></button>
       <button class="xb img big" onclick="XP.summon()"><img src="assets/ui/xp_bot_anvil.png" alt="소환"></button>
       <button class="xb img" onclick="toast('🏰 던전은 준비 중입니다')"><img src="assets/ui/xp_bot_tower.png" alt="던전"></button>
       <button class="xb img" onclick="toast('🛒 상점은 준비 중입니다')"><img src="assets/ui/xp_bot_shop.png" alt="상점"></button>
@@ -230,7 +250,8 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
       <div class="brow"><img class="cico" src="assets/ui/bd_ico_gem.png"><b id="bd-gem">31</b></div>
     </div>
     <div class="bquest img"><div class="bqbar"><i id="bd-qfill"></i><em id="bd-qtxt">0/2</em></div></div>
-    <div class="xleft" style="top:210px">
+    <div class="bfuel"><span>⛽</span><div class="fbar"><i id="bd-fuel"></i></div></div>
+    <div class="xleft" style="top:248px">
       <button class="xsq" onclick="Engage.playRewardAd('bd','판매가 2배(30초)')">📺<span>판매<br>2배</span></button>
     </div>
     <div class="bcargo" id="bd-cargopill">카고 (0/31)</div>
