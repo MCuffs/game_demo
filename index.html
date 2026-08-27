@@ -129,6 +129,20 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
 .xboss em{font-style:normal;font-size:12.5px;font-weight:900;text-shadow:0 1px 3px #000a;}
 .xboss .bbar{height:12px;background:#000a;border-radius:7px;overflow:hidden;margin-top:3px;}
 .xboss .bbar i{display:block;height:100%;width:100%;background:linear-gradient(180deg,#ff8ca0,#e0341f);}
+/* 에셋 시트 UI */
+.xsq.img,.xb.img,.bbtn.img{background:none;border:none;box-shadow:none;padding:0;position:relative;}
+.xsq.img img,.xb.img img,.bbtn.img img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;}
+.xsq.img{width:60px;height:52px;} .xsq.img.tall{height:58px;}
+.xb.img{width:58px;height:58px;} .xb.img.big{width:78px;height:78px;}
+.xb.img .cost{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:#000b;color:#ffe27a;font-size:9.5px;font-weight:800;border-radius:8px;padding:1px 7px;white-space:nowrap;}
+.cico{width:17px;height:17px;object-fit:contain;vertical-align:-3px;margin-right:2px;}
+.xnotice .nimg{display:block;width:100%;}
+.oimg.art{padding:0;overflow:hidden;font-size:0;}
+.oimg.art img{width:100%;height:150px;object-fit:cover;display:block;}
+.bbtn.img{width:70px;height:62px;} .bbtn.img.tall{height:70px;}
+.bquest.img{background:url(assets/ui/bd_quest_card.png) center/100% 100% no-repeat;border-radius:0;width:158px;height:80px;padding:0;}
+.bquest.img .bqbar{position:absolute;left:12px;bottom:14px;width:96px;height:12px;background:#20261e;border-radius:6px;}
+
 /* 광고 오버레이 */
 #adview{position:absolute;inset:0;z-index:700;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);}
 #adview .adbox{text-align:center;}
@@ -186,21 +200,21 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
     <div class="xboss" id="xp-bossbar" style="display:none"><em>👑 BOSS</em><div class="bbar"><i id="xp-bossfill"></i></div></div>
     <div class="xtop">
       <div class="xlv"><span class="badge" id="xp-lv">1</span><div class="xpbar"><i id="xp-xpfill"></i><em id="xp-xptxt">0/40</em></div></div>
-      <div class="xcur">🪙 <b id="xp-gold">375</b></div>
-      <div class="xcur">💎 <b id="xp-gem">55</b></div>
+      <div class="xcur"><img class="cico" src="assets/ui/xp_ico_coin.png"> <b id="xp-gold">375</b></div>
+      <div class="xcur"><img class="cico" src="assets/ui/xp_ico_gem.png"> <b id="xp-gem">55</b></div>
     </div>
     <div class="xquest"><div class="qt">🕷️ <span id="xp-qname">거미 처치</span></div><div class="qbar"><i id="xp-qfill"></i><em id="xp-qtxt">0/15</em></div></div>
     <div class="xleft">
-      <button class="xsq" onclick="XP.showPack()">🔫<span>초특가<br>패키지</span></button>
-      <button class="xsq" onclick="Engage.playRewardAd('xp','골드 +300')">📺<span>광고<br>보상</span></button>
+      <button class="xsq img tall" onclick="XP.showPack()"><img src="assets/ui/xp_btn_pack.png" alt="초특가 패키지"></button>
+      <button class="xsq img tall" onclick="Engage.playRewardAd('xp','골드 +300')"><img src="assets/ui/xp_btn_adlite.png" alt="광고 보상"></button>
     </div>
     <div class="xbag" id="xp-bag">가방 (0/980)</div>
     <div class="xbot">
-      <button class="xb" onclick="XP.upgrade()">⬆️<span id="xp-upc">100</span></button>
-      <button class="xb" onclick="XP.info()">🗡️</button>
-      <button class="xb big" onclick="XP.summon()">⚒️<span>x1 · 💎5</span></button>
-      <button class="xb" onclick="toast('🏰 던전은 준비 중입니다')">🏰</button>
-      <button class="xb" onclick="toast('🛒 상점은 준비 중입니다')">🛒</button>
+      <button class="xb img" onclick="XP.upgrade()"><img src="assets/ui/xp_bot_arrow.png" alt="강화"><span class="cost" id="xp-upc">100</span></button>
+      <button class="xb img" onclick="XP.info()"><img src="assets/ui/xp_bot_sword.png" alt="무기"></button>
+      <button class="xb img big" onclick="XP.summon()"><img src="assets/ui/xp_bot_anvil.png" alt="소환"></button>
+      <button class="xb img" onclick="toast('🏰 던전은 준비 중입니다')"><img src="assets/ui/xp_bot_tower.png" alt="던전"></button>
+      <button class="xb img" onclick="toast('🛒 상점은 준비 중입니다')"><img src="assets/ui/xp_bot_shop.png" alt="상점"></button>
     </div>
   </div>
 
@@ -210,20 +224,20 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
     <div class="bstage"><b>스테이지 <span id="bd-stage">1</span></b>
       <div class="bsbar"><i id="bd-sfill"></i><em id="bd-spct">0%</em></div><span class="bnext">다음</span></div>
     <div class="bcurcol">
-      <div class="brow"><span>💵</span><b id="bd-cash">0</b></div>
-      <div class="brow"><span>⚙️</span><b id="bd-gear">300</b></div>
-      <div class="brow"><span>🧪</span><b>0</b></div>
-      <div class="brow"><span>💎</span><b id="bd-gem">31</b></div>
+      <div class="brow"><img class="cico" src="assets/ui/bd_ico_cash.png"><b id="bd-cash">0</b></div>
+      <div class="brow"><img class="cico" src="assets/ui/bd_ico_gear.png"><b id="bd-gear">300</b></div>
+      <div class="brow"><img class="cico" src="assets/ui/bd_ico_potion.png"><b>0</b></div>
+      <div class="brow"><img class="cico" src="assets/ui/bd_ico_gem.png"><b id="bd-gem">31</b></div>
     </div>
-    <div class="bquest"><div class="bq1">회사에서 업그레이드하기</div><div class="bqbar"><i id="bd-qfill"></i><em id="bd-qtxt">0/2</em></div><div class="bqr">💵75</div></div>
+    <div class="bquest img"><div class="bqbar"><i id="bd-qfill"></i><em id="bd-qtxt">0/2</em></div></div>
     <div class="xleft" style="top:210px">
       <button class="xsq" onclick="Engage.playRewardAd('bd','판매가 2배(30초)')">📺<span>판매<br>2배</span></button>
     </div>
     <div class="bcargo" id="bd-cargopill">카고 (0/31)</div>
     <div class="bbtns">
-      <button class="bbtn" onclick="BD.upPower()">🔩<span>경장비</span></button>
-      <button class="bbtn" onclick="BD.showPack()">🛒<span>상점</span></button>
-      <button class="bbtn warn" onclick="BD.upCompany()">🏢<span>회사</span></button>
+      <button class="bbtn img" onclick="BD.upPower()"><img src="assets/ui/bd_btn_gear.png" alt="장비"></button>
+      <button class="bbtn img" onclick="BD.showPack()"><img src="assets/ui/bd_btn_shop.png" alt="상점"></button>
+      <button class="bbtn img tall" onclick="BD.upCompany()"><img src="assets/ui/bd_btn_comp.png" alt="회사"></button>
     </div>
   </div>
 
@@ -360,7 +374,7 @@ const Engage={
     const won={1.99:2900,3.99:4800,4.99:6900,9.99:12900,11.99:15000}[price]||Math.round(price*1300/100)*100;
     const o=document.createElement("div"); o.className="ovl";
     o.innerHTML='<div class="offer"><div class="oribbon">✦ 에픽 ✦</div><div class="oburst">'+(extra.burst||"400%<br>가치")+'</div>'+
-      '<h3>'+nm+'</h3><div class="oimg">'+icon+'</div>'+
+      '<h3>'+nm+'</h3>'+(extra.img?'<div class="oimg art"><img src="'+extra.img+'"></div>':'<div class="oimg">'+icon+'</div>')+
       '<div class="odesc">'+(extra.lines||"구매 즉시 보상을 받으세요")+'<span>trigger: '+trigger+' · sku: '+sku+'</span></div>'+
       (extra.oldWon?'<div class="oold">KRW '+extra.oldWon.toLocaleString()+'</div>':'')+
       '<button class="obuy">₩'+won.toLocaleString()+'</button><div class="oclose">탭하여 닫기</div></div>';

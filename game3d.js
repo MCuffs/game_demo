@@ -360,7 +360,7 @@ window.XP = {
   notice() {
     if (this._noticed) return; this._noticed = true;
     const o = document.createElement("div"); o.className = "ovl";
-    o.innerHTML = '<div class="xnotice"><div class="nh">◆ 공지사항 ◆<button class="nx">✕</button></div><div class="nbanner">🦸🦇🍄</div><div class="nstrip">새로운 영웅의 등장!!!!!</div><div class="nbody"><b>정기 업데이트 안내</b><br>1. 버전 : 25.2.0 (데모)</div></div>';
+    o.innerHTML = '<div class="xnotice"><div class="nh">◆ 공지사항 ◆<button class="nx">✕</button></div><img class="nimg" src="assets/ui/xp_banner.png" alt="새로운 영웅의 등장"><div class="nbody"><b>정기 업데이트 안내</b><br>1. 버전 : 25.2.0 (데모)</div></div>';
     o.querySelector(".nx").onclick = () => o.remove();
     $("app-xp").appendChild(o);
   },
@@ -435,7 +435,7 @@ window.XP = {
     this.save(); this.hud(); toast("⚒️ 무기 소환! 공격력 +" + add);
   },
   info() { toast("🗡️ 현재 공격력: " + this.st.atk + " · 스테이지 " + this.st.stage); },
-  showPack() { Engage.showOffer("special_package", "sunpack", "초특가 패키지", 3.99, "🔫", "-"); },
+  showPack() { Engage.showOffer("special_package", "sunpack", "초특가 패키지", 3.99, "🔫", "-", { img: "assets/ui/xp_gun_art.png", lines: "태양권총 EX 즉시 지급!" }); },
   adReward() { this.st.gold += 300; this.save(); this.hud(); },
   grant(sku) { this.st.gold += 500; this.st.gem += 20; this.st.atk += 10; this.save(); this.hud(); },
 
@@ -768,7 +768,7 @@ window.BD = {
   },
   showPack() {
     Engage.showOffer("founder_package", "founderpack", "창업주 패키지", 11.99, "🚜", Engage.segment() || "-",
-      { burst: "50%<br>OFF!", oldWon: 30000, lines: "강제 광고 없음!<br>광고 스킵 티켓 20장<br>영구 소장 하이브리드 도저!" });
+      { burst: "50%<br>OFF!", oldWon: 30000, lines: "강제 광고 없음!<br>광고 스킵 티켓 20장<br>영구 소장 하이브리드 도저!", img: "assets/ui/bd_pack_art.png" });
   },
   adReward() { this.boost = 30; toast("🔥 30초간 판매가 2배!"); },
   grant(sku) { this.st.cash += 500; this.st.gem += 20; this.save(); this.hud(); },
