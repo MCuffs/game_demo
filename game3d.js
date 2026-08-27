@@ -84,6 +84,14 @@ function makeLights(scene, size) {
   scene.add(sun);
   return sun;
 }
+const TL = new THREE.TextureLoader();
+function imgTexture(url, rx, ry) {
+  const t = TL.load(url);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (rx) t.repeat.set(rx, ry || rx);
+  return t;
+}
 function checkerTexture(c1, c2, rep) {
   const cv = document.createElement("canvas");
   cv.width = cv.height = 64;
@@ -195,15 +203,18 @@ window.XP = {
 
   /* ---------- 씬 구성 ---------- */
   themes: [
-    ["#7ec850", "#74bd49", 0x8fd06a],   // 초원
-    ["#e0c084", "#d4b070", 0xe8cc9a],   // 사막
-    ["#dfe8f0", "#cfdce8", 0xdfe8f0]],  // 설원
+    ["assets/ui/tile_grass.png", 0x8fd06a],   // 초원
+    ["assets/ui/tile_desert.png", 0xe8cc9a],  // 사막
+    ["assets/ui/tile_snow.png", 0xdfe8f0]],   // 설원
+  _themeTex: {},
   applyTheme() {
-    const t = this.themes[(this.st.stage - 1) % 3];
-    this.three.ground.material.map = checkerTexture(t[0], t[1], 9);
+    const idx = (this.st.stage - 1) % 3;
+    const t = this.themes[idx];
+    if (!this._themeTex[idx]) this._themeTex[idx] = imgTexture(t[0], 6, 12);
+    this.three.ground.material.map = this._themeTex[idx];
     this.three.ground.material.needsUpdate = true;
-    this.three.scene.background = new THREE.Color(t[2]);
-    this.three.scene.fog.color.set(t[2]);
+    this.three.scene.background = new THREE.Color(t[1]);
+    this.three.scene.fog.color.set(t[1]);
   },
 
   init3d() {
@@ -350,7 +361,7 @@ window.XP = {
       for (let i = 0; i < 6; i++) {
         const t = this.st.weapons[i];
         slots += t
-          ? '<div class="wslot" style="border-color:' + QUAL[t][2] + '">🗡️<small style="color:' + QUAL[t][2] + '">' + QUAL[t][0] + '</small></div>'
+          ? '<div class="wslot" style="border-color:' + QUAL[t][2] + '"><img src="assets/ui/w' + t + '.png"><small style="color:' + QUAL[t][2] + '">' + QUAL[t][0] + '</small></div>'
           : '<div class="wslot empty">비어 있음</div>';
       }
       const canMerge = this.canMerge();
@@ -909,6 +920,16 @@ window.BD = {
     }
   },
 
+  ORE_TEX: { "흙": "ore_dirt", "돌": "ore_stone", "은": "ore_silver", "금": "ore_gold", "에메랄드": "ore_emerald" },
+  _oreMats: {},
+  oreMats(t) {
+    if (!this._oreMats[t[0]]) {
+      const top = new THREE.MeshLambertMaterial({ map: imgTexture("assets/ui/" + this.ORE_TEX[t[0]] + ".png") });
+      const side = mat(t[1]);
+      this._oreMats[t[0]] = [side, side, top, side, side, side];
+    }
+    return this._oreMats[t[0]];
+  },
   pickType() {
     let r = Math.random(), acc = 0;
     for (const t of this.TYPES) { acc += t[4]; if (r <= acc) return t; }
@@ -924,15 +945,10 @@ window.BD = {
       const t = this.pickType();
       const hp = Math.round(t[3] * mult);
       const g = new THREE.Group();
-      const cube = box(1.95, 1.5, 1.95, t[1]);
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.5, 1.95), this.oreMats(t));
+      cube.castShadow = true;
       cube.position.y = 0.75;
       g.add(cube);
-      if (t[5]) for (let i = 0; i < 3; i++) {
-        const n = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), mat(t[5]));
-        n.position.set((Math.random() - 0.5) * 1.3, 1.55, (Math.random() - 0.5) * 1.3);
-        n.castShadow = true;
-        g.add(n);
-      }
       g.position.set(-5.5 + c * 2.2, 0, -16 + r * 2.2);
       G.add(g);
       this.blocks.push({ mesh: g, cube, t, hp, maxHp: hp, alive: true });
@@ -945,9 +961,9 @@ window.BD = {
     const body = o.querySelector(".mbody");
     const render = () => {
       body.innerHTML =
-        '<div class="mrow"><div class="mi">🔩</div><div class="mt"><b>드릴 파워 Lv.' + this.st.power + '</b><small>블록 파괴 속도 증가</small></div><button id="m1">$' + fmt(this.st.upCost) + '</button></div>' +
-        '<div class="mrow"><div class="mi">⚡</div><div class="mt"><b>이동 속도 Lv.' + this.st.spd + '</b><small>불도저 이동 속도 +15%</small></div><button id="m2" ' + (this.st.spd >= 5 ? "disabled" : "") + '>$' + fmt(this.st.spdCost) + '</button></div>' +
-        '<div class="mrow"><div class="mi">⛽</div><div class="mt"><b>연료통 ' + this.st.fuelMax + 'L</b><small>+25L, 구매 시 가득 충전</small></div><button id="m3">$' + fmt(this.st.fuelCost) + '</button></div>';
+        '<div class="mrow"><div class="mi"><img src="assets/ui/icon_drill.png"></div><div class="mt"><b>드릴 파워 Lv.' + this.st.power + '</b><small>블록 파괴 속도 증가</small></div><button id="m1">$' + fmt(this.st.upCost) + '</button></div>' +
+        '<div class="mrow"><div class="mi"><img src="assets/ui/icon_speed.png"></div><div class="mt"><b>이동 속도 Lv.' + this.st.spd + '</b><small>불도저 이동 속도 +15%</small></div><button id="m2" ' + (this.st.spd >= 5 ? "disabled" : "") + '>$' + fmt(this.st.spdCost) + '</button></div>' +
+        '<div class="mrow"><div class="mi"><img src="assets/ui/icon_fuel.png"></div><div class="mt"><b>연료통 ' + this.st.fuelMax + 'L</b><small>+25L, 구매 시 가득 충전</small></div><button id="m3">$' + fmt(this.st.fuelCost) + '</button></div>';
       body.querySelector("#m1").onclick = () => {
         if (this.st.cash < this.st.upCost) { toast("현금이 부족합니다"); return; }
         this.st.cash -= this.st.upCost; this.st.power += 1;
@@ -977,8 +993,8 @@ window.BD = {
     const body = o.querySelector(".mbody");
     const render = () => {
       body.innerHTML =
-        '<div class="mrow"><div class="mi">📦</div><div class="mt"><b>적재량 ' + this.st.cap + '</b><small>카고 용량 +6</small></div><button id="c1">$' + fmt(this.st.capCost) + '</button></div>' +
-        '<div class="mrow"><div class="mi">👷</div><div class="mt"><b>일꾼 ' + this.st.workers + '/3</b><small>자동으로 채굴하는 일꾼 고용</small></div><button id="c2" ' + (this.st.workers >= 3 ? "disabled" : "") + '>$' + fmt(this.st.workerCost) + '</button></div>' +
+        '<div class="mrow"><div class="mi"><img src="assets/ui/icon_cart.png"></div><div class="mt"><b>적재량 ' + this.st.cap + '</b><small>카고 용량 +6</small></div><button id="c1">$' + fmt(this.st.capCost) + '</button></div>' +
+        '<div class="mrow"><div class="mi"><img src="assets/ui/icon_worker.png"></div><div class="mt"><b>일꾼 ' + this.st.workers + '/3</b><small>자동으로 채굴하는 일꾼 고용</small></div><button id="c2" ' + (this.st.workers >= 3 ? "disabled" : "") + '>$' + fmt(this.st.workerCost) + '</button></div>' +
         '<div style="text-align:center;font-size:11.5px;color:#8a7454;margin-top:2px;">회사 업그레이드 2회 달성 시 퀘스트 보상 💵75</div>';
       body.querySelector("#c1").onclick = () => {
         if (this.st.cash < this.st.capCost) { toast("현금이 부족합니다"); return; }
@@ -1010,7 +1026,7 @@ window.BD = {
   upCompany() { this.companyMenu(); },
   showPack() {
     Engage.showOffer("founder_package", "founderpack", "창업주 패키지", 11.99, "🚜", Engage.segment() || "-",
-      { burst: "50%<br>OFF!", oldWon: 30000, lines: "강제 광고 없음!<br>광고 스킵 티켓 20장<br>영구 소장 하이브리드 도저!", img: "assets/ui/bd_pack_art.png" });
+      { burst: "50%<br>OFF!", oldWon: 30000, lines: "강제 광고 없음!<br>광고 스킵 티켓 20장<br>영구 소장 하이브리드 도저!", img: "assets/ui/bd_pack_art2.png" });
   },
   adReward() { this.boost = 30; toast("🔥 30초간 판매가 2배!"); },
   grant(sku) { this.st.cash += 500; this.st.gem += 20; this.save(); this.hud(); },

@@ -17,7 +17,9 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
 #homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);z-index:950;cursor:pointer;}
 #homebar::before{content:"";position:absolute;inset:-18px -40px;}
 /* ===== 홈 화면 ===== */
-#home{position:absolute;inset:0;background:linear-gradient(160deg,#2b3a67 0%,#4b3b78 45%,#1d2f55 100%);padding:110px 26px 0;}
+#home{position:absolute;inset:0;background:#1d2f55 url(assets/ui/wallpaper.png) center/cover no-repeat;padding:110px 26px 0;}
+#home::before{content:"";position:absolute;inset:0;background:rgba(10,14,34,.28);}
+#home .grid,#dock{position:relative;z-index:1;}
 #home .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 14px;}
 .appicon{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
 .appicon .ic{width:62px;height:62px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:transform .1s;}
@@ -158,6 +160,8 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
 .wslot{background:#fff7e8;border:2.5px solid #d8c4a0;border-radius:12px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:22px;}
 .wslot small{font-size:10px;font-weight:900;}
 .wslot.empty{opacity:.4;font-size:11px;font-weight:700;}
+.wslot img{width:40px;height:40px;object-fit:contain;border-radius:8px;}
+.mrow .mi img{width:34px;height:34px;object-fit:contain;border-radius:8px;display:block;margin:0 auto;}
 /* 연료 게이지 */
 .bfuel{position:absolute;top:206px;left:8px;z-index:40;background:rgba(30,28,24,.72);border-radius:10px;padding:5px 9px;display:flex;align-items:center;gap:6px;color:#fff;width:150px;font-size:13px;}
 .bfuel .fbar{flex:1;height:10px;background:#20261e;border-radius:5px;overflow:hidden;}
