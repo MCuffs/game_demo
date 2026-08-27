@@ -170,27 +170,74 @@ window.XP = {
     const cg = box(0.3, 0.85, 0.94, 0xe8c04a); cg.position.y = 0.42;
     chest.add(cb, cl, cg); chest.position.set(8, 0, -10); scene.add(chest);
 
-    // 히어로 (노란 몸 + 빨간 망토/스카프 + 궤도 검)
+    // 캠프파이어 (돌 링 + 장작 + 불꽃 + 포인트 라이트)
+    const fire = new THREE.Group();
+    for (let i = 0; i < 8; i++) {
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), mat(0x8a8d94));
+      st.castShadow = true;
+      st.position.set(Math.cos(i / 8 * Math.PI * 2) * 1.05, 0.2, Math.sin(i / 8 * Math.PI * 2) * 1.05);
+      fire.add(st);
+    }
+    const log1 = cyl(0.12, 0.12, 1.1, 0x6b4a2a); log1.rotation.z = Math.PI / 2; log1.position.y = 0.15;
+    const log2 = log1.clone(); log2.rotation.y = Math.PI / 2;
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.0, 8), new THREE.MeshBasicMaterial({ color: 0xff8c2a }));
+    flame.position.y = 0.75;
+    const flame2 = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.6, 8), new THREE.MeshBasicMaterial({ color: 0xffd94d }));
+    flame2.position.y = 0.85;
+    const fireLight = new THREE.PointLight(0xff9040, 5, 10, 1);
+    fireLight.position.y = 1.2;
+    fire.add(log1, log2, flame, flame2, fireLight);
+    fire.position.set(0, 0, 12.5);
+    scene.add(fire);
+    // 꽃 + 나무 표지판
+    [[-3.4, 10.5], [3.8, 15], [-5, 15.5]].forEach(f => {
+      const stem = cyl(0.04, 0.04, 0.4, 0x3f9d3f, 6); stem.position.set(f[0], 0.2, f[1]);
+      const bloom = sph(0.16, 0xf07fb0, 8); bloom.position.set(f[0], 0.45, f[1]);
+      scene.add(stem, bloom);
+    });
+    const signPost = cyl(0.09, 0.09, 1.1, 0x8a5a2a); signPost.position.set(4.6, 0.55, 11);
+    const signBoard = box(1.3, 0.7, 0.12, 0xa8743a); signBoard.position.set(4.6, 1.25, 11); signBoard.rotation.y = -0.4;
+    scene.add(signPost, signBoard);
+
+    // 히어로 (라운드 옐로 바디 + 빨간 스카프 + 파란 검 + 궤도 수리검)
     const hero = new THREE.Group();
-    const body = box(1.05, 1.3, 0.7, 0xffc93c); body.position.y = 0.85;
-    const head = sph(0.58, 0xffc93c); head.position.y = 2.0;
-    const scarf = box(1.1, 0.24, 0.78, 0xe23b3b); scarf.position.y = 1.42;
-    const cape = box(1.0, 1.25, 0.1, 0xe23b3b); cape.position.set(0, 0.95, 0.44); cape.rotation.x = 0.12;
-    const armL = box(0.28, 0.9, 0.28, 0xffc93c); armL.position.set(-0.72, 0.95, 0);
-    const armR = armL.clone(); armR.position.x = 0.72;
-    hero.add(body, head, scarf, cape, armL, armR);
+    const legL = cyl(0.2, 0.24, 0.55, 0xffc93c); legL.position.set(-0.28, 0.28, 0);
+    const legR = legL.clone(); legR.position.x = 0.28;
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 0.55, 6, 14), mat(0xffc93c));
+    body.castShadow = true; body.position.y = 1.05;
+    const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 10), mat(0xffc93c));
+    armL.castShadow = true; armL.position.set(-0.74, 1.1, 0); armL.rotation.z = 0.25;
+    const armR = armL.clone(); armR.position.x = 0.74; armR.rotation.z = -0.25;
+    const head = sph(0.6, 0xffc93c); head.position.y = 2.12;
+    const scarf = cyl(0.42, 0.46, 0.26, 0xe23b3b, 14); scarf.position.y = 1.62;
+    const scarfTail = box(0.3, 0.8, 0.07, 0xe23b3b); scarfTail.position.set(0.1, 1.25, 0.5); scarfTail.rotation.x = 0.35;
+    const sword = new THREE.Group();
+    const blade = box(0.13, 1.05, 0.06, 0x6ab8f5); blade.position.y = 0.75;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 4), mat(0x6ab8f5));
+    tip.castShadow = true; tip.position.y = 1.42;
+    const guard = box(0.44, 0.09, 0.14, 0xd8a832); guard.position.y = 0.2;
+    const grip = box(0.11, 0.34, 0.11, 0x6b4a2a);
+    sword.add(blade, tip, guard, grip);
+    sword.position.set(0.95, 1.25, 0.05); sword.rotation.z = -0.4;
+    hero.add(legL, legR, body, armL, armR, head, scarf, scarfTail, sword);
     hero.position.set(0, 0, 6);
     scene.add(hero);
-    const swords = new THREE.Group();
+    const swords = new THREE.Group();          // 궤도 수리검 2개
     for (let k = 0; k < 2; k++) {
-      const sw = new THREE.Group();
-      const blade = box(0.16, 0.06, 1.15, 0xdfe6f0); blade.position.z = -0.75;
-      const tip = box(0.16, 0.06, 0.22, 0xdfe6f0); tip.position.z = -1.4; tip.scale.x = 0.5;
-      const guard = box(0.5, 0.08, 0.1, 0xb8902a); guard.position.z = -0.18;
-      const grip = box(0.12, 0.08, 0.34, 0x6b4a2a);
-      sw.add(blade, tip, guard, grip);
-      sw.userData.off = k * Math.PI;
-      swords.add(sw);
+      const sh = new THREE.Group();
+      const hub = cyl(0.13, 0.13, 0.08, 0x2a2140, 10);
+      sh.add(hub);
+      for (let b = 0; b < 4; b++) {
+        const bl = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.5, 4), mat(0x8a5fe0));
+        bl.castShadow = true;
+        const a = b * Math.PI / 2;
+        bl.position.set(Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32);
+        bl.rotation.z = -Math.PI / 2;
+        bl.rotation.y = -a;
+        sh.add(bl);
+      }
+      sh.position.set(Math.cos(k * Math.PI) * 1.6, 0, Math.sin(k * Math.PI) * 1.6);
+      swords.add(sh);
     }
     swords.position.y = 1.1;
     hero.add(swords);
@@ -202,25 +249,105 @@ window.XP = {
       this.target.set(THREE.MathUtils.clamp(p.x, -10, 10), 0, THREE.MathUtils.clamp(p.z, -18, 18));
     });
 
-    this.three = { renderer, scene, cam, hero, swords, mobGroup, coinGroup };
+    this.three = { renderer, scene, cam, hero, swords, mobGroup, coinGroup, flame, flame2, fireLight };
   },
 
-  makeSpider(scale) {
+  /* 몬스터: 보라 딱정벌레 / 버섯돌이(분홍·파랑) / 박쥐 */
+  makeBeetle() {
     const g = new THREE.Group();
-    const abd = sph(0.62, 0x6a44c0); abd.position.set(0, 0.55, 0.35); abd.scale.set(1, 0.85, 1.15);
-    const hd = sph(0.36, 0x8a5fe0); hd.position.set(0, 0.5, -0.45);
-    const eyeL = sph(0.09, 0xffffff, 6); eyeL.position.set(-0.14, 0.6, -0.72);
-    const eyeR = eyeL.clone(); eyeR.position.x = 0.14;
-    const stripe = box(0.5, 0.1, 0.7, 0x4a2f8a); stripe.position.set(0, 1.05, 0.35);
-    g.add(abd, hd, eyeL, eyeR, stripe);
-    g.userData.legs = [];
-    for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 4; i++) {
-      const leg = cyl(0.05, 0.05, 0.9, 0x3a2b52, 6);
-      leg.position.set(s * 0.62, 0.42, -0.35 + i * 0.28);
-      leg.rotation.z = s * 1.0;
-      g.add(leg); g.userData.legs.push(leg);
+    const shell = sph(0.62, 0x7a4fd0); shell.position.set(0, 0.55, 0.15); shell.scale.set(1, 0.8, 1.15);
+    const s1 = box(1.02, 0.07, 0.16, 0x4a2f8a); s1.position.set(0, 0.98, 0.05);
+    const s2 = s1.clone(); s2.position.z = 0.42;
+    const hd = sph(0.34, 0x5a3aa8); hd.position.set(0, 0.42, -0.55);
+    const eyeL = sph(0.09, 0xffffff, 6); eyeL.position.set(-0.13, 0.52, -0.8);
+    const eyeR = eyeL.clone(); eyeR.position.x = 0.13;
+    g.add(shell, s1, s2, hd, eyeL, eyeR);
+    const legs = [];
+    for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 3; i++) {
+      const leg = cyl(0.05, 0.05, 0.6, 0x2a1a45, 6);
+      leg.position.set(s * 0.58, 0.3, -0.3 + i * 0.35);
+      leg.rotation.z = s * 1.1;
+      g.add(leg); legs.push(leg);
     }
-    g.scale.setScalar(scale || 1);
+    g.userData.anim = (t, m) => legs.forEach((leg, i) =>
+      leg.rotation.x = Math.sin(t * 10 + (m ? m.wob : 0) + i) * 0.3);
+    return g;
+  },
+  makeMush(capColor) {
+    const g = new THREE.Group();
+    const bd = cyl(0.34, 0.42, 0.55, 0xf5e3c8, 14); bd.position.y = 0.32;
+    const cap = sph(0.62, capColor); cap.position.y = 0.85; cap.scale.set(1, 0.62, 1);
+    const spots = [];
+    [[0.3, 1.02, 0.3], [-0.35, 0.98, 0.1], [0.05, 1.06, -0.35]].forEach(p => {
+      const sp = sph(0.1, 0xffffff, 6); sp.position.set(p[0], p[1], p[2]); spots.push(sp);
+    });
+    const eyeL = box(0.09, 0.16, 0.03, 0x3a2a20); eyeL.position.set(-0.14, 0.42, -0.4); eyeL.rotation.z = 0.3;
+    const eyeR = eyeL.clone(); eyeR.position.x = 0.14; eyeR.rotation.z = -0.3;
+    g.add(bd, cap, eyeL, eyeR, ...spots);
+    g.userData.anim = (t, m) => { g.scale.y = 1 + Math.sin(t * 6 + (m ? m.wob : 0)) * 0.07; };
+    return g;
+  },
+  makeBat() {
+    const g = new THREE.Group();
+    const bd = sph(0.4, 0x2a3560); bd.position.y = 1.3;
+    const earL = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 6), mat(0x2a3560));
+    earL.castShadow = true; earL.position.set(-0.18, 1.72, 0);
+    const earR = earL.clone(); earR.position.x = 0.18;
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: 0x4ae0e6 }));
+    eyeL.position.set(-0.14, 1.35, -0.34);
+    const eyeR = eyeL.clone(); eyeR.position.x = 0.14;
+    const wingL = box(0.78, 0.05, 0.44, 0x8a5fe0);
+    wingL.geometry.translate(-0.42, 0, 0); wingL.position.set(-0.3, 1.35, 0);
+    const wingR = box(0.78, 0.05, 0.44, 0x8a5fe0);
+    wingR.geometry.translate(0.42, 0, 0); wingR.position.set(0.3, 1.35, 0);
+    g.add(bd, earL, earR, eyeL, eyeR, wingL, wingR);
+    g.userData.anim = (t, m) => {
+      wingL.rotation.z = Math.sin(t * 16) * 0.55;
+      wingR.rotation.z = -Math.sin(t * 16) * 0.55;
+      g.position.y = Math.sin(t * 4 + (m ? m.wob : 0)) * 0.18;
+    };
+    return g;
+  },
+  makeMob() {
+    const r = Math.random();
+    if (r < 0.5) return this.makeBeetle();
+    if (r < 0.8) return this.makeMush(Math.random() < 0.5 ? 0xf07fb0 : 0x5a9df0);
+    return this.makeBat();
+  },
+  /* 보스: 아누비스풍 골드-블랙 가디언 */
+  makeBoss() {
+    const g = new THREE.Group();
+    const skirt = cyl(0.7, 1.05, 1.3, 0x26262e); skirt.position.y = 0.65;
+    const trim = cyl(1.06, 1.08, 0.18, 0xd8a832); trim.position.y = 0.12;
+    const torso = box(1.5, 1.5, 0.85, 0x26262e); torso.position.y = 1.9;
+    const chest = box(1.54, 0.4, 0.9, 0xd8a832); chest.position.y = 2.35;
+    const belt = box(1.54, 0.22, 0.9, 0xd8a832); belt.position.y = 1.25;
+    const shL = box(0.6, 0.35, 0.9, 0xd8a832); shL.position.set(-0.95, 2.55, 0);
+    const shR = shL.clone(); shR.position.x = 0.95;
+    const armL = box(0.34, 1.2, 0.34, 0x26262e); armL.position.set(-1.0, 1.75, 0);
+    const armR = armL.clone(); armR.position.x = 1.0;
+    const head = box(0.85, 0.9, 0.85, 0x1c1c24); head.position.y = 3.2;
+    const snout = box(0.34, 0.3, 0.5, 0x1c1c24); snout.position.set(0, 3.05, -0.6);
+    const earL2 = box(0.22, 1.0, 0.14, 0xd8a832); earL2.position.set(-0.3, 4.0, 0); earL2.rotation.z = 0.15;
+    const earR2 = earL2.clone(); earR2.position.x = 0.3; earR2.rotation.z = -0.15;
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x4ae0e6 });
+    const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.09, 0.03), eyeMat);
+    eyeL.position.set(-0.2, 3.3, -0.44);
+    const eyeR = eyeL.clone(); eyeR.position.x = 0.2;
+    const staff = new THREE.Group();
+    const pole = cyl(0.07, 0.07, 3.6, 0xd8a832); pole.position.y = 1.8;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.07, 8, 16), mat(0xd8a832));
+    ring.castShadow = true; ring.position.y = 3.7;
+    const gem = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), eyeMat);
+    gem.position.y = 3.7;
+    staff.add(pole, ring, gem);
+    staff.position.set(1.35, 0, 0);
+    g.add(skirt, trim, torso, chest, belt, shL, shR, armL, armR, head, snout, earL2, earR2, eyeL, eyeR, staff);
+    g.scale.setScalar(1.15);
+    g.userData.anim = t => {
+      staff.position.y = Math.sin(t * 3) * 0.1;
+      g.rotation.z = Math.sin(t * 2) * 0.02;
+    };
     return g;
   },
 
@@ -242,7 +369,7 @@ window.XP = {
     const n = 6 + Math.min(this.st.stage, 4);
     while (this.mobs.filter(m => m.alive).length < n) {
       const hp = 20 + this.st.stage * 8;
-      const mesh = this.makeSpider(1);
+      const mesh = this.makeMob();
       const x = (Math.random() - 0.5) * 18;
       const z = Math.random() < 0.5 ? -14 + Math.random() * 8 : 8 + Math.random() * 8;
       mesh.position.set(x, 0, z);
@@ -252,10 +379,7 @@ window.XP = {
   },
   spawnBoss() {
     const hp = 150 + this.st.stage * 80;
-    const mesh = this.makeSpider(2.6);
-    const crown = cyl(0.28, 0.42, 0.4, 0xe8c04a, 8);
-    crown.position.set(0, 1.15, -0.45);
-    mesh.add(crown);
+    const mesh = this.makeBoss();
     mesh.position.set(0, 0, -12);
     this.three.mobGroup.add(mesh);
     this.boss = { mesh, hp, maxHp: hp, alive: true };
@@ -347,6 +471,12 @@ window.XP = {
     }
     hero.position.y = Math.abs(Math.sin(this._t * 8)) * 0.08;
     T.swords.rotation.y = this._t * 3.4;
+    T.swords.children.forEach(c => c.rotation.y = this._t * 10);
+    if (T.flame) {
+      const fs = 1 + Math.sin(this._t * 14) * 0.12;
+      T.flame.scale.set(fs, 1 + Math.sin(this._t * 17) * 0.18, fs);
+      T.fireLight.intensity = 4 + Math.sin(this._t * 23) * 1.5;
+    }
 
     // 몹
     this.mobs = this.mobs.filter(m => {
@@ -364,8 +494,7 @@ window.XP = {
         m.mesh.position.z += md.z * 1.1 * dt;
         m.mesh.rotation.y = Math.atan2(md.x, md.z);
       }
-      m.mesh.userData.legs.forEach((leg, i) =>
-        leg.rotation.x = Math.sin(this._t * 10 + m.wob + i) * 0.3);
+      if (m.mesh.userData.anim) m.mesh.userData.anim(this._t, m);
       return true;
     });
 
@@ -402,8 +531,7 @@ window.XP = {
         b.x += bd.x * 0.9 * dt; b.z += bd.z * 0.9 * dt;
         this.boss.mesh.rotation.y = Math.atan2(bd.x, bd.z);
       }
-      this.boss.mesh.userData.legs.forEach((leg, i) =>
-        leg.rotation.x = Math.sin(this._t * 8 + i) * 0.25);
+      if (this.boss.mesh.userData.anim) this.boss.mesh.userData.anim(this._t);
     }
 
     // 코인
@@ -429,7 +557,7 @@ window.XP = {
     });
 
     // 카메라 팔로우
-    T.cam.position.lerp(_v.set(hp.x * 0.6, 13.5, hp.z + 9.5), 0.08);
+    T.cam.position.lerp(_v.set(hp.x * 0.6, 15.2, hp.z + 10.6), 0.08);
     T.cam.lookAt(hp.x * 0.6, 0, hp.z - 1.5);
     T.renderer.render(T.scene, T.cam);
   }
