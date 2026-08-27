@@ -41,14 +41,87 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
 .gbtn:disabled{filter:grayscale(.8);opacity:.6;}
 /* ===== 팝업/오버레이 공통 ===== */
 .ovl{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:600;display:flex;align-items:center;justify-content:center;}
-.card{width:82%;background:linear-gradient(180deg,#6a4bd8,#4a2fae);border-radius:22px;padding:20px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.25);}
-.card h3{font-size:20px;margin-bottom:6px;}
-.card .big{font-size:44px;margin:8px 0;}
-.card .desc{font-size:13.5px;opacity:.9;margin-bottom:12px;line-height:1.5;}
-.card .price{background:linear-gradient(180deg,#7ee081,#2fae4a);border:none;color:#fff;font-size:19px;font-weight:800;border-radius:14px;padding:12px 30px;box-shadow:0 4px 0 #1d7a33;cursor:pointer;}
-.card .price:active{transform:translateY(3px);box-shadow:0 1px 0 #1d7a33;}
-.card .later{display:block;margin:12px auto 0;background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;cursor:pointer;text-decoration:underline;}
-.card .tag{display:inline-block;background:#ff5d7e;font-size:11px;font-weight:800;border-radius:10px;padding:2px 10px;margin-bottom:6px;}
+/* 오퍼 팝업 (초특가 패키지 스타일) */
+.offer{width:84%;background:linear-gradient(180deg,#ff7a3c,#e0341f);border-radius:20px;padding:34px 16px 14px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.55);border:3px solid #ffb35c;position:relative;}
+.offer .oribbon{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#c86dd7,#7b2fae);border:2px solid #e9b7f5;border-radius:14px;padding:3px 22px;font-size:13px;font-weight:800;white-space:nowrap;}
+.offer .oburst{position:absolute;top:-12px;right:-8px;background:#ff3b2f;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;transform:rotate(12deg);border:2px solid #ffd94d;line-height:1.15;}
+.offer h3{font-size:24px;margin:0 0 8px;text-shadow:0 2px 0 rgba(0,0,0,.25);}
+.offer .oimg{background:radial-gradient(circle at 50% 40%,#ffb35c,#c92a12);border-radius:14px;font-size:64px;padding:18px 0;margin:0 6px 10px;border:2px solid #ffd08a;}
+.offer .odesc{font-size:14px;font-weight:700;color:#ffe9b0;margin-bottom:12px;line-height:1.5;}
+.offer .odesc span{display:block;font-weight:400;font-size:11px;color:#ffd6c2;opacity:.85;}
+.offer .obuy{background:linear-gradient(180deg,#8fe66a,#3cb52e);border:2px solid #d2ffb0;color:#fff;font-size:22px;font-weight:900;border-radius:16px;padding:12px 44px;box-shadow:0 5px 0 #237a1a;cursor:pointer;}
+.offer .obuy:active{transform:translateY(4px);box-shadow:0 1px 0 #237a1a;}
+.offer .oclose{margin-top:14px;font-size:14px;color:#ffe1d2;cursor:pointer;}
+/* XP Hero HUD */
+.xtop{position:absolute;top:56px;left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:40;}
+.xlv{display:flex;align-items:center;flex:1;min-width:0;}
+.xlv .badge{background:#3d4048;border:2px solid #6a6e78;color:#fff;font-weight:900;font-size:16px;border-radius:10px;padding:4px 9px;transform:rotate(-3deg);z-index:1;}
+.xlv .xpbar{flex:1;height:16px;background:#2c2417;border-radius:8px;margin-left:-4px;position:relative;overflow:hidden;border:1px solid #00000055;}
+.xlv .xpbar i{position:absolute;inset:0;width:40%;background:linear-gradient(180deg,#ffb54d,#f07f1f);border-radius:8px;}
+.xlv .xpbar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0008;}
+.xcur{background:rgba(0,0,0,.5);border-radius:14px;padding:4px 10px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap;}
+.xquest{position:absolute;top:96px;right:8px;width:172px;background:rgba(30,34,26,.78);border-radius:12px;padding:8px 10px;z-index:40;color:#fff;}
+.xquest .qt{font-size:12.5px;font-weight:800;margin-bottom:5px;}
+.xquest .qbar{height:13px;background:#20261e;border-radius:7px;position:relative;overflow:hidden;}
+.xquest .qbar i{position:absolute;inset:0;width:0%;background:linear-gradient(180deg,#6ec1ff,#2e86f0);border-radius:7px;}
+.xquest .qbar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;}
+.xleft{position:absolute;top:150px;left:8px;display:flex;flex-direction:column;gap:10px;z-index:40;}
+.xsq{width:58px;background:linear-gradient(180deg,#5a4632,#3c2e20);border:2px solid #8a704f;border-radius:12px;color:#ffe9b0;font-size:22px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.xsq span{font-size:9.5px;font-weight:800;line-height:1.25;}
+.xsq:active{transform:scale(.94);}
+.xbag{position:absolute;bottom:132px;left:50%;transform:translateX(-50%);background:rgba(56,80,48,.8);color:#fff;font-size:13px;font-weight:800;border-radius:12px;padding:4px 16px;z-index:40;}
+.xbot{position:absolute;bottom:28px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:9px;z-index:40;}
+.xb{width:56px;height:56px;background:linear-gradient(180deg,#6b5844,#4a3a2a);border:2px solid #92795a;border-radius:14px;font-size:24px;cursor:pointer;color:#ffe9b0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #2c2115;}
+.xb span{font-size:9px;font-weight:800;}
+.xb.big{width:74px;height:70px;font-size:30px;}
+.xb:active{transform:translateY(3px);box-shadow:0 1px 0 #2c2115;}
+/* XP 스플래시 / 공지 */
+.xsplash{position:absolute;inset:0;z-index:650;background:linear-gradient(165deg,#4a2fae 0%,#7b3fd8 40%,#2a5fd0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s;}
+.xsplash.out{opacity:0;}
+.xsplash .xlogo{text-align:center;margin-bottom:40px;transform:rotate(-4deg);}
+.xsplash .xlogo b{display:block;font-size:64px;font-weight:900;color:#ffd94d;text-shadow:0 4px 0 #b05a10,0 8px 18px #0008;letter-spacing:2px;}
+.xsplash .xlogo i{display:block;font-style:normal;font-size:44px;font-weight:900;color:#ff8c42;text-shadow:0 4px 0 #8a2f10,0 8px 18px #0008;letter-spacing:6px;}
+.xsplash .xload{width:64%;height:26px;background:#3a2c10;border:2px solid #ffd94d;border-radius:14px;position:relative;overflow:hidden;}
+.xsplash .xload i{position:absolute;inset:2px;background:linear-gradient(180deg,#ffe27a,#f0a825);border-radius:10px;animation:xfill 1.1s ease-out forwards;}
+@keyframes xfill{from{width:8%;}to{width:100%;}}
+.xsplash .xload span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#5b3b00;font-size:15px;}
+.xnotice{width:86%;background:#f2e3c8;border-radius:18px;overflow:hidden;border:3px solid #9a7b4f;color:#4a3a2a;}
+.xnotice .nh{background:#6b5136;color:#ffe9b0;font-weight:900;font-size:17px;text-align:center;padding:10px;position:relative;}
+.xnotice .nx{position:absolute;right:8px;top:6px;background:#e0341f;border:2px solid #ffb35c;color:#fff;border-radius:9px;width:34px;height:30px;font-weight:900;cursor:pointer;}
+.xnotice .nbanner{background:linear-gradient(160deg,#7ec850,#3f9d3f);font-size:52px;text-align:center;padding:26px 0;}
+.xnotice .nstrip{background:linear-gradient(90deg,#ff8c42,#e0341f);color:#fff;font-weight:900;font-size:19px;text-align:center;padding:8px;}
+.xnotice .nbody{padding:14px 16px 18px;font-size:14px;line-height:1.7;}
+/* Bulldozer HUD */
+.bstage{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:40;text-align:center;color:#fff;width:190px;}
+.bstage b{font-size:21px;font-weight:900;text-shadow:0 2px 4px #0008;}
+.bstage .bsbar{height:15px;background:#2c2417;border-radius:8px;margin-top:4px;position:relative;overflow:hidden;border:1px solid #0007;}
+.bstage .bsbar i{position:absolute;inset:0;width:0%;background:linear-gradient(180deg,#ffe27a,#f0a825);border-radius:8px;}
+.bstage .bsbar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:900;color:#3a2c10;}
+.bstage .bnext{font-size:11px;color:#fffc;display:block;text-align:right;margin-top:1px;}
+.bcurcol{position:absolute;top:60px;right:8px;z-index:40;display:flex;flex-direction:column;gap:5px;}
+.bcurcol .brow{background:rgba(30,28,24,.72);border-radius:12px;padding:3px 10px;color:#fff;font-size:13px;font-weight:800;display:flex;justify-content:space-between;gap:8px;min-width:96px;}
+.bquest{position:absolute;top:118px;left:8px;z-index:40;background:rgba(30,28,24,.72);border-radius:12px;padding:8px 10px;color:#fff;width:150px;}
+.bquest .bq1{font-size:11.5px;font-weight:800;line-height:1.35;margin-bottom:5px;}
+.bquest .bqbar{height:11px;background:#20261e;border-radius:6px;position:relative;overflow:hidden;}
+.bquest .bqbar i{position:absolute;inset:0;width:0%;background:linear-gradient(180deg,#8fe66a,#3cb52e);border-radius:6px;}
+.bquest .bqbar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9.5px;font-weight:800;}
+.bquest .bqr{position:absolute;right:-14px;top:50%;transform:translateY(-50%);background:linear-gradient(180deg,#5ad0e6,#2a8db5);border-radius:10px;padding:5px 8px;font-size:12px;font-weight:900;border:2px solid #bff0ff;}
+.bcargo{position:absolute;bottom:136px;left:50%;transform:translateX(-50%);background:rgba(40,36,30,.8);color:#ffe27a;font-size:13px;font-weight:800;border-radius:12px;padding:4px 16px;z-index:40;}
+.bbtns{position:absolute;right:10px;bottom:32px;display:flex;flex-direction:column;gap:10px;z-index:40;}
+.bbtn{width:64px;height:64px;background:linear-gradient(180deg,#3f3b33,#26231d);border:2px solid #6e675a;border-radius:14px;color:#ffd94d;font-size:24px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #16140f;position:relative;}
+.bbtn span{font-size:10px;font-weight:800;color:#ffe9b0;}
+.bbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #16140f;}
+.bbtn.warn::after{content:"!";position:absolute;top:-6px;right:-6px;background:#e0341f;color:#fff;font-weight:900;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #ffb35c;}
+/* Bulldozer 스플래시 (SUPERCENT) */
+.bsplash{position:absolute;inset:0;z-index:650;background:linear-gradient(140deg,#b02fae 0%,#5a3fd8 30%,#2a7fd0 65%,#1aa8a0 100%);display:flex;align-items:center;justify-content:center;transition:opacity .4s;}
+.bsplash.out{opacity:0;}
+.bsplash .sclogo{background:#fff;color:#1a2b4a;font-weight:900;font-style:italic;font-size:34px;letter-spacing:1px;padding:14px 30px;border-radius:8px;transform:skewX(-8deg);text-shadow:2px 0 #ff4fd0,-2px 0 #2ad4e6;box-shadow:6px 6px 0 #ff4fd066,-6px -6px 0 #2ad4e666;}
+.bsplash .sctip{text-align:center;color:#fff;width:70%;}
+.bsplash .sctip p{font-size:17px;font-weight:800;margin-bottom:14px;}
+.bsplash .sctip .tbar{height:22px;border:2px solid #fff;border-radius:12px;position:relative;overflow:hidden;}
+.bsplash .sctip .tbar i{position:absolute;top:3px;bottom:3px;left:3px;background:#fff;border-radius:8px;animation:xfill 1s ease-out forwards;}
+/* 오퍼 구가격(할인 전) */
+.offer .oold{font-size:16px;font-weight:900;color:#ffb0a0;text-decoration:line-through;margin-bottom:4px;}
 /* 광고 오버레이 */
 #adview{position:absolute;inset:0;z-index:700;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);}
 #adview .adbox{text-align:center;}
@@ -103,28 +176,46 @@ html,body{height:100%;background:#14151c;font-family:-apple-system,BlinkMacSyste
   <!-- XP Hero -->
   <div class="app" id="app-xp">
     <canvas id="cv-xp"></canvas>
-    <div class="hud">
-      <span class="pill">⚔️ <span id="xp-stage">Stage 1</span></span>
-      <span class="pill">Lv.<span id="xp-lv">1</span></span>
-      <span class="pill">🪙 <span id="xp-gold">0</span></span>
+    <div class="xtop">
+      <div class="xlv"><span class="badge" id="xp-lv">1</span><div class="xpbar"><i id="xp-xpfill"></i><em id="xp-xptxt">0/40</em></div></div>
+      <div class="xcur">🪙 <b id="xp-gold">375</b></div>
+      <div class="xcur">💎 <b id="xp-gem">55</b></div>
     </div>
-    <div class="gbtns">
-      <button class="gbtn" id="xp-upg" onclick="XP.upgrade()">⚔️ 무기 강화 (100)</button>
-      <button class="gbtn blue" onclick="Engage.playRewardAd('xp','골드 300')">📺 광고: 골드 +300</button>
+    <div class="xquest"><div class="qt">🕷️ <span id="xp-qname">거미 처치</span></div><div class="qbar"><i id="xp-qfill"></i><em id="xp-qtxt">0/15</em></div></div>
+    <div class="xleft">
+      <button class="xsq" onclick="XP.showPack()">🔫<span>초특가<br>패키지</span></button>
+      <button class="xsq" onclick="Engage.playRewardAd('xp','골드 +300')">📺<span>광고<br>보상</span></button>
+    </div>
+    <div class="xbag" id="xp-bag">가방 (0/980)</div>
+    <div class="xbot">
+      <button class="xb" onclick="XP.upgrade()">⬆️<span id="xp-upc">100</span></button>
+      <button class="xb" onclick="XP.info()">🗡️</button>
+      <button class="xb big" onclick="XP.summon()">⚒️<span>x1 · 💎5</span></button>
+      <button class="xb" onclick="toast('🏰 던전은 준비 중입니다')">🏰</button>
+      <button class="xb" onclick="toast('🛒 상점은 준비 중입니다')">🛒</button>
     </div>
   </div>
 
   <!-- Bulldozer Master -->
   <div class="app" id="app-bd">
     <canvas id="cv-bd"></canvas>
-    <div class="hud">
-      <span class="pill">🚜 Zone <span id="bd-zone">1</span></span>
-      <span class="pill">🪨 <span id="bd-cargo">0</span>/<span id="bd-cap">10</span></span>
-      <span class="pill">💵 <span id="bd-cash">0</span></span>
+    <div class="bstage"><b>스테이지 <span id="bd-stage">1</span></b>
+      <div class="bsbar"><i id="bd-sfill"></i><em id="bd-spct">0%</em></div><span class="bnext">다음</span></div>
+    <div class="bcurcol">
+      <div class="brow"><span>💵</span><b id="bd-cash">0</b></div>
+      <div class="brow"><span>⚙️</span><b id="bd-gear">300</b></div>
+      <div class="brow"><span>🧪</span><b>0</b></div>
+      <div class="brow"><span>💎</span><b id="bd-gem">31</b></div>
     </div>
-    <div class="gbtns">
-      <button class="gbtn" id="bd-upg" onclick="BD.upgrade()">🔧 파워 강화 (50)</button>
-      <button class="gbtn blue" onclick="Engage.playRewardAd('bd','판매가 2배(30초)')">📺 광고: 판매 2배</button>
+    <div class="bquest"><div class="bq1">회사에서 업그레이드하기</div><div class="bqbar"><i id="bd-qfill"></i><em id="bd-qtxt">0/2</em></div><div class="bqr">💵75</div></div>
+    <div class="xleft" style="top:210px">
+      <button class="xsq" onclick="Engage.playRewardAd('bd','판매가 2배(30초)')">📺<span>판매<br>2배</span></button>
+    </div>
+    <div class="bcargo" id="bd-cargopill">카고 (0/31)</div>
+    <div class="bbtns">
+      <button class="bbtn" onclick="BD.upPower()">🔩<span>경장비</span></button>
+      <button class="bbtn" onclick="BD.showPack()">🛒<span>상점</span></button>
+      <button class="bbtn warn" onclick="BD.upCompany()">🏢<span>회사</span></button>
     </div>
   </div>
 
@@ -255,19 +346,25 @@ const Engage={
     setTimeout(()=>this.showOffer(trigger,sku,nm,price,icon,seg),600);
   },
 
-  showOffer(trigger,sku,nm,price,icon,seg){
+  showOffer(trigger,sku,nm,price,icon,seg,extra){
+    extra=extra||{};
     const host=curApp?$("app-"+curApp):$("screen");   // 게임 밖(홈)이면 홈 위에 표시
+    const won={1.99:2900,3.99:4800,4.99:6900,9.99:12900,11.99:15000}[price]||Math.round(price*1300/100)*100;
     const o=document.createElement("div"); o.className="ovl";
-    o.innerHTML='<div class="card"><span class="tag">한정 오퍼</span><h3>'+nm+'</h3>'+
-      '<div class="big">'+icon+'</div><div class="desc">지금 구매하면 즉시 지급!<br><span style="opacity:.7;font-size:11.5px">trigger: '+trigger+' · sku: '+sku+'</span></div>'+
-      '<button class="price">$'+price.toFixed(2)+'</button><button class="later">나중에</button></div>';
-    o.querySelector(".price").onclick=()=>{
+    o.innerHTML='<div class="offer"><div class="oribbon">✦ 에픽 ✦</div><div class="oburst">'+(extra.burst||"400%<br>가치")+'</div>'+
+      '<h3>'+nm+'</h3><div class="oimg">'+icon+'</div>'+
+      '<div class="odesc">'+(extra.lines||"구매 즉시 보상을 받으세요")+'<span>trigger: '+trigger+' · sku: '+sku+'</span></div>'+
+      (extra.oldWon?'<div class="oold">KRW '+extra.oldWon.toLocaleString()+'</div>':'')+
+      '<button class="obuy">₩'+won.toLocaleString()+'</button><div class="oclose">탭하여 닫기</div></div>';
+    const close=()=>{TD.track("ops_dismissed",{sku,trigger});o.remove();};
+    o.addEventListener("click",e=>{if(e.target===o)close();});
+    o.querySelector(".oclose").onclick=close;
+    o.querySelector(".obuy").onclick=()=>{
       TD.track("in_app_purchase",{sku,price,segment:seg,trigger});
       this.state.purchases=this.state.purchases||[]; this.state.purchases.push(price); this.save();
       if(curApp==="xp") XP.grant(sku); if(curApp==="bd") BD.grant(sku);
       o.remove(); toast("✅ 구매 완료: "+nm);
     };
-    o.querySelector(".later").onclick=()=>{TD.track("ops_dismissed",{sku,trigger});o.remove();};
     host.appendChild(o);
   },
 
@@ -309,60 +406,76 @@ const TE={
 };
 
 /* ==================================================================
-   XP Hero — 스테이지 자동전투 + 탭 공격 + 보스
+   XP Hero — 탑다운 필드 · 거미 사냥 퀘스트 · 보스 (실게임 화면 반영)
 ================================================================== */
 const XP={
   cv:null,ctx:null,run:false,
-  st:JSON.parse(localStorage.getItem("xp_state")||"null")||{stage:1,lv:1,xp:0,gold:150,atk:10,upCost:100,cleared:{}},
-  mobs:[],hero:{x:90,hp:100,maxHp:100,anim:0},boss:null,killsNeeded:5,kills:0,fx:[],
+  st:JSON.parse(localStorage.getItem("xp_state")||"null")||{stage:1,lv:1,xp:0,gold:375,gem:55,atk:12,upCost:100,cleared:{},bag:0},
+  hero:{x:195,y:520,tx:195,ty:520},
+  mobs:[],coins:[],fx:[],boss:null,kills:0,questN:15,blades:0,_t:0,
+  decor:[[46,236,"🌿"],[326,306,"🌿"],[72,656,"🌸"],[298,706,"🌿"],[338,196,"📦"],[54,436,"🪨"],[210,250,"🌿"]],
   save(){localStorage.setItem("xp_state",JSON.stringify(this.st));},
 
   enter(){
     if(!this.cv){this.cv=$("cv-xp");this.ctx=this.cv.getContext("2d");
       this.cv.width=390;this.cv.height=844;
-      this.cv.addEventListener("pointerdown",e=>this.tap(e));}
+      const mv=e=>{const r=this.cv.getBoundingClientRect();
+        this.hero.tx=(e.clientX-r.left)*390/r.width;this.hero.ty=(e.clientY-r.top)*844/r.height;};
+      this.cv.addEventListener("pointerdown",e=>{this._drag=true;mv(e);});
+      this.cv.addEventListener("pointermove",e=>{if(this._drag)mv(e);});
+      window.addEventListener("pointerup",()=>this._drag=false);}
     TD.track("app_open",{game:"xp_hero"});
-    this.spawnWave(); this.run=true; this.loop();
-    this.hud();
+    this.splash();
+    this.spawnMobs();
+    this.run=true;this.loop();this.hud();
   },
-  leave(){this.run=false; TD.track("session_end",{game:"xp_hero"}); this.save();},
+  leave(){this.run=false;TD.track("session_end",{game:"xp_hero"});this.save();},
 
-  spawnWave(){
-    this.mobs=[];this.boss=null;this.kills=0;
-    const isBossStage=true; // 각 스테이지: 잡몹 5 + 보스
-    for(let i=0;i<this.killsNeeded;i++)
-      this.mobs.push({x:430+i*90,y:560,hp:20+this.st.stage*8,maxHp:20+this.st.stage*8,alive:true});
+  splash(){
+    const el=document.createElement("div");el.className="xsplash";
+    el.innerHTML='<div class="xlogo"><b>XP</b><i>HERO</i></div><div class="xload"><i></i><span>100%</span></div>';
+    $("app-xp").appendChild(el);
+    setTimeout(()=>{el.classList.add("out");setTimeout(()=>{el.remove();this.notice();},420);},1300);
   },
-  spawnBoss(){
-    const hp=120+this.st.stage*60;
-    this.boss={x:430,y:540,hp,maxHp:hp,alive:true};
+  notice(){
+    if(this._noticed)return;this._noticed=true;
+    const o=document.createElement("div");o.className="ovl";
+    o.innerHTML='<div class="xnotice"><div class="nh">◆ 공지사항 ◆<button class="nx">✕</button></div><div class="nbanner">🦸🦇🍄</div><div class="nstrip">새로운 영웅의 등장!!!!!</div><div class="nbody"><b>정기 업데이트 안내</b><br>1. 버전 : 25.2.0 (데모)</div></div>';
+    o.querySelector(".nx").onclick=()=>o.remove();
+    $("app-xp").appendChild(o);
   },
 
-  tap(){ this.hero.anim=6; this.hit(this.st.atk*2); },
-  hit(dmg){
-    const target=this.boss&&this.boss.alive?this.boss:this.mobs.find(m=>m.alive&&m.x<200);
-    if(!target)return;
-    target.hp-=dmg;
-    this.fx.push({x:target.x,y:target.y-60,txt:"-"+Math.floor(dmg),a:1});
-    if(target.hp<=0&&target.alive){
-      target.alive=false;
-      if(target===this.boss) this.bossDown(); else this.mobDown();
+  spawnMobs(){
+    const n=6+Math.min(this.st.stage,4);
+    while(this.mobs.filter(m=>m.alive).length<n){
+      const hp=20+this.st.stage*8;
+      this.mobs.push({x:30+Math.random()*330,y:Math.random()<.5?190+Math.random()*140:600+Math.random()*130,
+        hp,maxHp:hp,alive:true,wob:Math.random()*7});
     }
   },
-  mobDown(){
-    this.kills++;
-    const g=8+this.st.stage*3, x=6+this.st.stage*2;
-    this.st.gold+=g; this.gainXp(x);
-    if(this.kills>=this.killsNeeded) this.spawnBoss();
+  spawnBoss(){
+    const hp=150+this.st.stage*80;
+    this.boss={x:195,y:190,hp,maxHp:hp,alive:true};
+    TD.track("quest_complete",{stage:this.st.stage,quest:"거미 처치"});
+    toast("👑 보스 거미 출현!");
   },
   bossDown(){
     const first=!this.st.cleared[this.st.stage];
     TD.track("boss_kill",{action:first?"first_win":"win",type:this.st.stage,stage:this.st.stage});
-    if(first){this.st.cleared[this.st.stage]=1;}
+    if(first)this.st.cleared[this.st.stage]=1;
     TD.track("stage_clear",{stage:this.st.stage});
-    this.st.gold+=40+this.st.stage*15; this.gainXp(30+this.st.stage*8);
+    this.st.gold+=60+this.st.stage*20;this.st.gem+=8;
+    this.gainXp(40+this.st.stage*10);
     toast("🏆 Stage "+this.st.stage+" 클리어!");
-    this.st.stage++; this.save(); this.spawnWave(); this.hud();
+    this.st.stage++;this.kills=0;this.boss=null;this.save();this.spawnMobs();this.hud();
+  },
+  mobDown(m){
+    m.alive=false;this.kills++;
+    for(let i=0;i<4;i++)this.coins.push({x:m.x,y:m.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5-1,t:0});
+    this.gainXp(6+this.st.stage*2);
+    if(this.kills>=this.questN&&!this.boss)this.spawnBoss();
+    setTimeout(()=>{if(this.run)this.spawnMobs();},2500);
+    this.hud();
   },
   gainXp(x){
     this.st.xp+=x;
@@ -378,167 +491,331 @@ const XP={
     this.st.upCost=Math.floor(this.st.upCost*1.5);this.save();this.hud();
     toast("⚔️ 공격력 +6 (현재 "+this.st.atk+")");
   },
+  summon(){
+    if(this.st.gem<5){toast("젬이 부족합니다");return;}
+    this.st.gem-=5;const add=3+Math.floor(Math.random()*10);this.st.atk+=add;
+    TD.track("weapon_summon",{atk_gain:add});
+    this.save();this.hud();toast("⚒️ 무기 소환! 공격력 +"+add);
+  },
+  info(){toast("🗡️ 현재 공격력: "+this.st.atk+" · 스테이지 "+this.st.stage);},
+  showPack(){Engage.showOffer("special_package","sunpack","초특가 패키지",3.99,"🔫","-");},
   adReward(){this.st.gold+=300;this.save();this.hud();},
-  grant(sku){ this.st.gold+=500; this.st.atk+=10; this.save(); this.hud(); },
+  grant(sku){this.st.gold+=500;this.st.gem+=20;this.st.atk+=10;this.save();this.hud();},
+
   hud(){
-    $("xp-stage").textContent="Stage "+this.st.stage;
     $("xp-lv").textContent=this.st.lv;
+    const need=this.st.lv*40;
+    $("xp-xpfill").style.width=Math.min(this.st.xp/need*100,100)+"%";
+    $("xp-xptxt").textContent=fmt(this.st.xp)+"/"+fmt(need);
     $("xp-gold").textContent=fmt(this.st.gold);
-    $("xp-upg").textContent="⚔️ 무기 강화 ("+fmt(this.st.upCost)+")";
+    $("xp-gem").textContent=fmt(this.st.gem);
+    const k=Math.min(this.kills,this.questN);
+    $("xp-qfill").style.width=k/this.questN*100+"%";
+    $("xp-qtxt").textContent=k+"/"+this.questN;
+    $("xp-bag").textContent="가방 ("+this.st.bag+"/980)";
+    $("xp-upc").textContent=fmt(this.st.upCost);
+  },
+
+  drawSpider(c,x,y,sc,m){
+    c.save();c.translate(x,y);c.scale(sc,sc);
+    c.strokeStyle="#3a2b52";c.lineWidth=2;
+    for(let k=0;k<4;k++){const a=-.9+k*.6;
+      c.beginPath();c.moveTo(-6,0);c.lineTo(-16,Math.sin(a)*10-4);c.stroke();
+      c.beginPath();c.moveTo(6,0);c.lineTo(16,Math.sin(a)*10-4);c.stroke();}
+    c.fillStyle="#6a44c0";c.beginPath();c.ellipse(0,3,11,9,0,0,7);c.fill();
+    c.fillStyle="#4a2f8a";c.fillRect(-9,-1,18,3);
+    c.fillStyle="#8a5fe0";c.beginPath();c.arc(0,-8,6,0,7);c.fill();
+    c.fillStyle="#fff";c.fillRect(-4,-10,3,3);c.fillRect(2,-10,3,3);
+    c.restore();
+    if(m&&m.hp<m.maxHp){c.fillStyle="#000a";c.fillRect(x-14,y-22,28,4);
+      c.fillStyle="#7ee081";c.fillRect(x-14,y-22,28*Math.max(m.hp/m.maxHp,0),4);}
+  },
+  drawHero(c,x,y){
+    c.fillStyle="rgba(0,0,0,.2)";c.beginPath();c.ellipse(x,y+20,16,6,0,0,7);c.fill();
+    c.fillStyle="#e23b3b";c.beginPath();
+    c.moveTo(x-8,y-8);c.lineTo(x+8,y-8);c.lineTo(x+Math.sin(this._t*.1)*4,y+16);c.closePath();c.fill();
+    c.fillStyle="#ffc93c";
+    c.beginPath();c.roundRect(x-11,y-8,22,24,7);c.fill();
+    c.beginPath();c.arc(x,y-16,11,0,7);c.fill();
+    c.fillStyle="#e23b3b";c.fillRect(x-9,y-8,18,5);
+    for(let k=0;k<2;k++){
+      const a=this.blades+k*Math.PI,bx=x+Math.cos(a)*44,by=y+Math.sin(a)*44;
+      c.save();c.translate(bx,by);c.rotate(a+Math.PI*.75);
+      c.font="24px serif";c.textAlign="center";c.fillText("🗡️",0,8);c.restore();}
   },
 
   loop(){
     if(!this.run)return;
-    const c=this.ctx,W=390,H=844;
-    // 배경
-    const grd=c.createLinearGradient(0,0,0,H);
-    grd.addColorStop(0,"#2a1f4d");grd.addColorStop(.55,"#3d2a63");grd.addColorStop(1,"#1c1533");
-    c.fillStyle=grd;c.fillRect(0,0,W,H);
-    c.fillStyle="#151027";c.fillRect(0,620,W,224);          // 바닥
-    c.fillStyle="rgba(255,255,255,.05)";
-    for(let i=0;i<5;i++)c.fillRect(30+i*80,240+((i*37)%60),3,3); // 별
-    // 자동 전투 틱
-    this._t=(this._t||0)+1;
-    if(this._t%36===0) this.hit(this.st.atk);
-    // 몹 이동
-    this.mobs.forEach(m=>{if(m.alive&&m.x>200)m.x-=1.2;});
-    if(this.boss&&this.boss.alive&&this.boss.x>230)this.boss.x-=0.9;
-    // 히어로
-    const hy=560+(this.hero.anim>0?-6:0); if(this.hero.anim>0)this.hero.anim--;
-    c.font="66px serif";c.textAlign="center";
-    c.fillText("🦸",this.hero.x,hy);
-    c.font="30px serif";c.fillText("⚔️",this.hero.x+42,hy-8);
-    // 몹
-    this.mobs.forEach(m=>{if(!m.alive)return;
-      c.font="46px serif";c.fillText("👾",m.x,m.y);
-      c.fillStyle="#000a";c.fillRect(m.x-24,m.y-64,48,7);
-      c.fillStyle="#7ee081";c.fillRect(m.x-24,m.y-64,48*Math.max(m.hp/m.maxHp,0),7);});
-    // 보스
+    const c=this.ctx,W=390,H=844,h=this.hero;
+    this._t++;this.blades+=.09;
+    // 이동
+    const dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy);
+    if(d>5){h.x+=dx/d*2.6;h.y+=dy/d*2.6;}
+    // ===== 배경 =====
+    c.fillStyle="#7ec850";c.fillRect(0,0,W,H);
+    c.fillStyle="#74bd49";
+    for(let gy=0;gy<11;gy++)for(let gx=0;gx<5;gx++)if((gx+gy)%2)c.fillRect(gx*78,gy*78,78,78);
+    c.fillStyle="#e0c084";c.beginPath();c.roundRect(150,-20,110,900,50);c.fill();
+    c.fillStyle="#d4b070";c.beginPath();c.ellipse(195,780,120,70,0,0,7);c.fill();
+    c.font="26px serif";c.textAlign="center";
+    this.decor.forEach(dc=>c.fillText(dc[2],dc[0],dc[1]));
+    // ===== 코인 =====
+    this.coins=this.coins.filter(cn=>!cn.dead);
+    this.coins.forEach(cn=>{
+      cn.t++;
+      if(cn.t<16){cn.x+=cn.vx;cn.y+=cn.vy;cn.vx*=.9;cn.vy*=.9;}
+      else{const cd=Math.hypot(h.x-cn.x,h.y-cn.y);
+        if(cd<18){cn.dead=true;this.st.gold+=2;this.st.bag=Math.min(this.st.bag+1,980);this.hud();return;}
+        cn.x+=(h.x-cn.x)/cd*6;cn.y+=(h.y-cn.y)/cd*6;}
+      c.fillStyle="#f0a825";c.beginPath();c.arc(cn.x,cn.y,7,0,7);c.fill();
+      c.fillStyle="#ffe27a";c.beginPath();c.arc(cn.x,cn.y,4.5,0,7);c.fill();});
+    // ===== 몹 (거미) =====
+    this.mobs=this.mobs.filter(m=>m.alive||m.hp>-999);
+    this.mobs.forEach(m=>{
+      if(!m.alive)return;
+      const md=Math.hypot(h.x-m.x,h.y-m.y);
+      if(md>40){m.x+=(h.x-m.x)/md*.45;m.y+=(h.y-m.y)/md*.45;}
+      m.x+=Math.sin(this._t*.05+m.wob)*.3;
+      this.drawSpider(c,m.x,m.y,1,m);});
+    // ===== 보스 =====
     if(this.boss&&this.boss.alive){const b=this.boss;
-      c.font="96px serif";c.fillText("👹",b.x,b.y);
-      c.fillStyle="#000a";c.fillRect(60,140,W-120,14);
-      c.fillStyle="#ff5d7e";c.fillRect(60,140,(W-120)*Math.max(b.hp/b.maxHp,0),14);
-      c.fillStyle="#fff";c.font="700 13px sans-serif";
-      c.fillText("BOSS · Stage "+this.st.stage,W/2,132);}
-    // 데미지 텍스트
+      const bd=Math.hypot(h.x-b.x,h.y-b.y);
+      if(bd>70){b.x+=(h.x-b.x)/bd*.35;b.y+=(h.y-b.y)/bd*.35;}
+      this.drawSpider(c,b.x,b.y,2.6,null);
+      c.fillStyle="#000a";c.fillRect(60,138,W-120,14);
+      c.fillStyle="#ff5d7e";c.fillRect(60,138,(W-120)*Math.max(b.hp/b.maxHp,0),14);
+      c.fillStyle="#fff";c.font="700 13px sans-serif";c.fillText("👑 BOSS · Stage "+this.st.stage,W/2,130);}
+    // ===== 자동 공격 (회전 무기 범위) =====
+    if(this._t%24===0){
+      this.mobs.forEach(m=>{
+        if(m.alive&&Math.hypot(h.x-m.x,h.y-m.y)<62){
+          m.hp-=this.st.atk;
+          this.fx.push({x:m.x,y:m.y-24,txt:this.st.atk,a:1});
+          if(m.hp<=0)this.mobDown(m);}});
+      if(this.boss&&this.boss.alive&&Math.hypot(h.x-this.boss.x,h.y-this.boss.y)<90){
+        this.boss.hp-=this.st.atk;
+        this.fx.push({x:this.boss.x,y:this.boss.y-40,txt:this.st.atk,a:1});
+        if(this.boss.hp<=0){this.boss.alive=false;this.bossDown();}}}
+    // ===== 히어로 =====
+    this.drawHero(c,h.x,h.y);
+    c.fillStyle="#fff";c.font="800 15px sans-serif";c.textAlign="center";
+    c.strokeStyle="#0006";c.lineWidth=3;
+    c.strokeText("Lv."+this.st.lv,h.x,h.y-34);c.fillText("Lv."+this.st.lv,h.x,h.y-34);
+    // ===== 데미지 텍스트 =====
     this.fx=this.fx.filter(f=>f.a>0);
-    this.fx.forEach(f=>{c.globalAlpha=f.a;c.fillStyle="#ffd94d";c.font="800 22px sans-serif";
-      c.fillText(f.txt,f.x,f.y);f.y-=1.6;f.a-=.03;c.globalAlpha=1;});
-    // 안내
-    c.fillStyle="rgba(255,255,255,.5)";c.font="12.5px sans-serif";
-    c.fillText("화면을 탭하면 강공격!",W/2,806);
+    this.fx.forEach(f=>{c.globalAlpha=f.a;c.fillStyle="#f4f4f4";c.font="800 18px sans-serif";
+      c.strokeStyle="#0007";c.lineWidth=3;
+      c.strokeText(f.txt,f.x,f.y);c.fillText(f.txt,f.x,f.y);f.y-=1.4;f.a-=.03;c.globalAlpha=1;});
+    c.fillStyle="rgba(255,255,255,.85)";c.font="12.5px sans-serif";
+    c.fillText("드래그로 이동 · 가까이 가면 자동 공격",W/2,808);
     requestAnimationFrame(()=>this.loop());
   }
 };
 
 /* ==================================================================
-   Bulldozer Master — 드래그 이동 · 광석 파괴 · 판매 · 업그레이드
+   Bulldozer Master — 광석 블록 채굴 · 카고 판매 · 회사 업그레이드 (실게임 화면 반영)
 ================================================================== */
 const BD={
   cv:null,ctx:null,run:false,
-  st:JSON.parse(localStorage.getItem("bd_state")||"null")||{cash:0,totalCash:0,power:1,cap:10,upCost:50,zone:1,zone2:false},
-  dozer:{x:195,y:700,tx:195,ty:700,ang:-Math.PI/2},
-  ores:[],cargo:0,boost:0,
+  st:JSON.parse(localStorage.getItem("bd_state")||"null")||{stage:1,cash:0,totalCash:0,gear:300,gem:31,power:2,cap:31,upCost:50,capCost:120,compUp:0,questDone:false},
+  dozer:{x:195,y:620,tx:195,ty:620,ang:-Math.PI/2},
+  blocks:[],cargo:[],boost:0,_grid:0,
+  worker:{x:60,y:300,swing:0,target:null},
+  // [이름, 윗면색, 옆면색, 판매가, 기본HP, 등장확률]
+  TYPES:[["흙","#c9a86a","#a8873f",5,10,.30],["돌","#9aa86a","#77854a",12,16,.28],["은","#c9ccd4","#989cab",20,22,.20],["금","#e8c04a","#b3892a",60,30,.15],["에메랄드","#4ad08a","#2a9d5f",120,40,.07]],
   save(){localStorage.setItem("bd_state",JSON.stringify(this.st));},
 
   enter(){
     if(!this.cv){this.cv=$("cv-bd");this.ctx=this.cv.getContext("2d");
       this.cv.width=390;this.cv.height=844;
       const mv=e=>{const r=this.cv.getBoundingClientRect();
-        const sx=390/r.width, sy=844/r.height;
-        this.dozer.tx=(e.clientX-r.left)*sx; this.dozer.ty=(e.clientY-r.top)*sy;};
+        this.dozer.tx=(e.clientX-r.left)*390/r.width;this.dozer.ty=(e.clientY-r.top)*844/r.height;};
       this.cv.addEventListener("pointerdown",e=>{this._drag=true;mv(e);});
       this.cv.addEventListener("pointermove",e=>{if(this._drag)mv(e);});
-      window.addEventListener("pointerup",()=>this._drag=false);
-      this.seed();}
+      window.addEventListener("pointerup",()=>this._drag=false);}
     TD.track("app_open",{game:"bulldozer"});
-    this.run=true; this.loop(); this.hud();
+    this.splash();
+    if(this._grid!==this.st.stage){this.genGrid();}
+    this.run=true;this.loop();this.hud();
   },
-  leave(){this.run=false; TD.track("session_end",{game:"bulldozer"}); this.save();},
+  leave(){this.run=false;TD.track("session_end",{game:"bulldozer"});this.save();},
 
-  seed(){
-    this.ores=[];
-    for(let r=0;r<6;r++)for(let q=0;q<5;q++){
-      const zone2=r<2;                    // 위쪽 2줄은 Zone 2
-      this.ores.push({x:55+q*70,y:180+r*62,hp:zone2?60:20,maxHp:zone2?60:20,
-        zone:zone2?2:1,val:zone2?15:4,alive:true,em:zone2?"💎":"🪨"});
+  splash(){
+    const el=document.createElement("div");el.className="bsplash";
+    el.innerHTML='<div class="sclogo">SUPERCENT</div>';
+    $("app-bd").appendChild(el);
+    setTimeout(()=>{el.innerHTML='<div class="sctip"><p>절대로 포기하지 말아요!</p><div class="tbar"><i></i></div></div>';},900);
+    setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),420);},1900);
+  },
+
+  pickType(){
+    let r=Math.random(),acc=0;
+    for(const t of this.TYPES){acc+=t[5];if(r<=acc)return t;}
+    return this.TYPES[0];
+  },
+  genGrid(){
+    this._grid=this.st.stage;this.blocks=[];
+    const mult=1+(this.st.stage-1)*.3;
+    for(let r=0;r<7;r++)for(let c=0;c<6;c++){
+      const t=this.pickType(),hp=Math.round(t[4]*mult);
+      this.blocks.push({x:c*65+32.5,y:96+r*62,t,hp,maxHp:hp,alive:true});
     }
   },
 
-  upgrade(){
+  upPower(){
     if(this.st.cash<this.st.upCost){toast("현금이 부족합니다");return;}
-    this.st.cash-=this.st.upCost;this.st.power+=1;this.st.cap+=5;
-    TD.track("upgrade",{power:this.st.power,capacity:this.st.cap,cost:this.st.upCost});
-    this.st.upCost=Math.floor(this.st.upCost*1.7);this.save();this.hud();
-    toast("🔧 파워 "+this.st.power+" · 적재량 "+this.st.cap);
+    this.st.cash-=this.st.upCost;this.st.power+=1;
+    TD.track("upgrade",{kind:"power",power:this.st.power,cost:this.st.upCost});
+    this.st.upCost=Math.floor(this.st.upCost*1.6);this.save();this.hud();
+    toast("🔩 채굴 파워 "+this.st.power);
+  },
+  upCompany(){
+    if(this.st.cash<this.st.capCost){toast("현금이 부족합니다 (필요: "+fmt(this.st.capCost)+")");return;}
+    this.st.cash-=this.st.capCost;this.st.cap+=6;this.st.compUp++;
+    TD.track("upgrade",{kind:"company",capacity:this.st.cap,cost:this.st.capCost});
+    this.st.capCost=Math.floor(this.st.capCost*1.7);
+    if(this.st.compUp>=2&&!this.st.questDone){this.st.questDone=true;this.st.cash+=75;
+      TD.track("quest_complete",{quest:"회사에서 업그레이드하기"});toast("✅ 퀘스트 완료! 💵75 지급");}
+    else toast("🏢 회사 업그레이드 — 적재량 "+this.st.cap);
+    this.save();this.hud();
+  },
+  showPack(){
+    Engage.showOffer("founder_package","founderpack","창업주 패키지",11.99,"🚜",Engage.segment()||"-",
+      {burst:"50%<br>OFF!",oldWon:30000,lines:"강제 광고 없음!<br>광고 스킵 티켓 20장<br>영구 소장 하이브리드 도저!"});
   },
   adReward(){this.boost=1800;toast("🔥 30초간 판매가 2배!");},
-  grant(sku){this.st.cash+=200;this.save();this.hud();},
-  tryUnlockZone2(){
-    if(this.st.zone2)return;
-    if(this.st.totalCash>=300){this.st.zone2=true;this.st.zone=2;this.save();
-      TD.track("zone_unlock",{zone:2});toast("⛰️ Zone 2 개방! 다이아 광석 채굴 가능");this.hud();}
+  grant(sku){this.st.cash+=500;this.st.gem+=20;this.save();this.hud();},
+
+  stageClear(){
+    TD.track("stage_clear",{game:"bulldozer",stage:this.st.stage});
+    this.st.stage++;this.st.gear+=50;this.st.gem+=5;
+    if(this.st.stage===2)TD.track("zone_unlock",{zone:2});
+    toast("⛰️ 스테이지 "+(this.st.stage-1)+" 완료! 다음 광산으로");
+    this.save();this.genGrid();this.hud();
   },
-  hud(){
-    $("bd-zone").textContent=this.st.zone2?"1-2":"1";
-    $("bd-cargo").textContent=this.cargo;$("bd-cap").textContent=this.st.cap;
-    $("bd-cash").textContent=fmt(this.st.cash);
-    $("bd-upg").textContent="🔧 파워 강화 ("+fmt(this.st.upCost)+")";
+  crush(b,dmg,byWorker){
+    b.hp-=dmg;
+    if(b.hp<=0&&b.alive){
+      b.alive=false;
+      if(this.cargo.length<this.st.cap){this.cargo.push(b.t[3]);
+        TD.track("ore_crush",{type:b.t[0],value:b.t[3],by:byWorker?"worker":"player"});}
+      this.hud();
+      if(this.blocks.every(x=>!x.alive))this.stageClear();
+    }
   },
 
+  hud(){
+    $("bd-stage").textContent=this.st.stage;
+    const total=this.blocks.length||1,done=this.blocks.filter(b=>!b.alive).length;
+    const pct=Math.round(done/total*100);
+    $("bd-sfill").style.width=pct+"%";$("bd-spct").textContent=pct+"%";
+    $("bd-cash").textContent=fmt(this.st.cash);
+    $("bd-gear").textContent=fmt(this.st.gear);
+    $("bd-gem").textContent=fmt(this.st.gem);
+    const q=Math.min(this.st.compUp,2);
+    $("bd-qfill").style.width=q/2*100+"%";$("bd-qtxt").textContent=q+"/2";
+    $("bd-cargopill").textContent="카고 ("+this.cargo.length+"/"+this.st.cap+")";
+  },
+
+  drawBlock(c,b){
+    const w=58,h=48,x=b.x-w/2,y=b.y-h/2;
+    c.fillStyle=b.t[2];c.beginPath();c.roundRect(x+4,y+8,w,h,6);c.fill();
+    c.fillStyle=b.t[1];c.beginPath();c.roundRect(x,y,w,h,6);c.fill();
+    if(b.t[0]==="금"||b.t[0]==="에메랄드"||b.t[0]==="은"){
+      c.fillStyle=b.t[0]==="금"?"#fff2b0":b.t[0]==="은"?"#ffffff":"#b0ffd8";
+      c.fillRect(x+10,y+10,6,5);c.fillRect(x+34,y+22,7,6);c.fillRect(x+20,y+32,5,4);}
+    if(b.hp<b.maxHp){
+      c.strokeStyle="rgba(40,30,10,.5)";c.lineWidth=1.5;
+      c.beginPath();c.moveTo(x+12,y+6);c.lineTo(x+24,y+20);c.lineTo(x+16,y+34);c.stroke();
+      c.fillStyle="#000a";c.fillRect(x+6,y-8,w-12,5);
+      c.fillStyle="#ffe27a";c.fillRect(x+6,y-8,(w-12)*Math.max(b.hp/b.maxHp,0),5);}
+  },
+  drawWorker(c){
+    const w=this.worker;
+    if(!w.target||!w.target.alive){const alive=this.blocks.filter(b=>b.alive);
+      w.target=alive.length?alive[Math.floor(Math.random()*alive.length)]:null;}
+    if(w.target){
+      const d=Math.hypot(w.target.x-w.x,w.target.y-w.y);
+      if(d>44){w.x+=(w.target.x-w.x)/d*.8;w.y+=(w.target.y-w.y)/d*.8;}
+      else{w.swing+=.25;if(BD._t%30===0)this.crush(w.target,2,true);}
+    }
+    c.fillStyle="rgba(0,0,0,.2)";c.beginPath();c.ellipse(w.x,w.y+14,10,4,0,0,7);c.fill();
+    c.save();c.translate(w.x,w.y);
+    c.strokeStyle="#7a5a3a";c.lineWidth=3;
+    const sa=-.6+Math.sin(w.swing)*.7;
+    c.beginPath();c.moveTo(6,-6);c.lineTo(6+Math.cos(sa)*16,-6+Math.sin(sa)*16);c.stroke();
+    c.fillStyle="#4a5aa8";c.beginPath();c.roundRect(-7,-8,14,18,4);c.fill();
+    c.fillStyle="#e8b88a";c.beginPath();c.arc(0,-14,7,0,7);c.fill();
+    c.fillStyle="#f0c040";c.beginPath();c.arc(0,-18,7,3.3,6.1);c.fill();
+    c.restore();
+    c.fillStyle="#2c2417";c.fillRect(w.x-16,w.y-34,32,6);
+    c.fillStyle="#f07f1f";c.fillRect(w.x-15,w.y-33,30*(0.55+Math.sin(BD._t*.02)*.35),4);
+    c.fillStyle="#fff";c.font="700 9px sans-serif";c.textAlign="center";c.fillText("스태미나",w.x,w.y-38);
+  },
+
+  _t:0,
   loop(){
     if(!this.run)return;
     const c=this.ctx,W=390,H=844,d=this.dozer;
-    // 이동
+    BD._t++;
     const dx=d.tx-d.x,dy=d.ty-d.y,dist=Math.hypot(dx,dy);
     if(dist>4){const sp=Math.min(3.2,dist*0.08);d.x+=dx/dist*sp;d.y+=dy/dist*sp;d.ang=Math.atan2(dy,dx);}
-    // 배경
-    c.fillStyle="#9a7b4f";c.fillRect(0,0,W,H);
-    c.fillStyle="#8a6b41";for(let i=0;i<40;i++)c.fillRect((i*97)%W,(i*211)%H,26,10);
-    // Zone2 잠금 표시
-    if(!this.st.zone2){c.fillStyle="rgba(40,40,60,.55)";c.fillRect(0,140,W,140);
-      c.fillStyle="#fff";c.font="700 14px sans-serif";c.textAlign="center";
-      c.fillText("🔒 Zone 2 — 누적 $300 판매 시 개방",W/2,215);}
-    // 판매 존
-    c.fillStyle="rgba(126,224,129,.25)";c.beginPath();c.arc(195,780,54,0,7);c.fill();
-    c.strokeStyle="#7ee081";c.setLineDash([6,6]);c.stroke();c.setLineDash([]);
-    c.fillStyle="#fff";c.font="700 13px sans-serif";c.textAlign="center";c.fillText("판매 존 💵",195,784);
-    // 광석
-    this.ores.forEach(o=>{
-      if(!o.alive)return;
-      if(o.zone===2&&!this.st.zone2){c.globalAlpha=.35;}
-      c.font="34px serif";c.fillText(o.em,o.x,o.y);
-      c.fillStyle="#000a";c.fillRect(o.x-18,o.y-40,36,5);
-      c.fillStyle="#ffd94d";c.fillRect(o.x-18,o.y-40,36*Math.max(o.hp/o.maxHp,0),5);
-      c.globalAlpha=1;
-      // 충돌 → 채굴
-      const dd=Math.hypot(o.x-d.x,o.y-d.y);
-      if(dd<34&&this.cargo<this.st.cap&&(o.zone===1||this.st.zone2)){
-        o.hp-=this.st.power;
-        if(o.hp<=0){o.alive=false;this.cargo=Math.min(this.cargo+ (o.zone===2?3:1),this.st.cap);
-          TD.track("ore_crush",{zone:o.zone,value:o.val});this.hud();
-          setTimeout(()=>{o.alive=true;o.hp=o.maxHp;},6000);}   // 리스폰
-      }
+    // ===== 배경 (흙) =====
+    c.fillStyle="#8a6b48";c.fillRect(0,0,W,H);
+    c.fillStyle="#7c5f3e";
+    for(let i=0;i<46;i++)c.beginPath(),c.arc((i*83)%W,(i*191)%700,3+i%3,0,7),c.fill();
+    // ===== 도로 + 트럭(판매존) =====
+    c.fillStyle="#6a6d72";c.fillRect(0,700,W,144);
+    c.fillStyle="#f0e8d0";for(let i=0;i<6;i++)c.fillRect(20+i*66,768,34,5);
+    c.font="30px serif";c.textAlign="center";c.fillText("⛽",352,742);
+    c.save();c.translate(110,768);
+    c.fillStyle="#3a5ac0";c.beginPath();c.roundRect(-58,-26,52,52,8);c.fill();
+    c.fillStyle="#8a8d94";c.beginPath();c.roundRect(-2,-24,96,48,6);c.fill();
+    c.fillStyle="#2c2e33";
+    [-46,-18,20,58].forEach(wx=>{c.beginPath();c.arc(wx,30,9,0,7);c.fill();});
+    c.fillStyle="#fff";c.font="800 13px sans-serif";c.fillText("판매",46,4);
+    c.restore();
+    // 판매 시세판
+    c.fillStyle="rgba(240,236,224,.92)";c.beginPath();c.roundRect(240,706,120,40,6);c.fill();
+    c.fillStyle="#3a3a3a";c.font="700 10.5px sans-serif";c.textAlign="left";
+    c.fillText("돌 12$ · 은 20$",248,722);c.fillText("금 60$ · 💎 120$",248,737);
+    // ===== 광석 블록 =====
+    c.textAlign="center";
+    this.blocks.forEach(b=>{
+      if(!b.alive)return;
+      this.drawBlock(c,b);
+      if(this.cargo.length<this.st.cap&&Math.hypot(b.x-d.x,b.y-d.y)<44&&BD._t%6===0)
+        this.crush(b,this.st.power,false);
     });
-    // 판매
-    if(Math.hypot(195-d.x,780-d.y)<54&&this.cargo>0){
+    // ===== 일꾼 =====
+    this.drawWorker(c);
+    // ===== 판매 =====
+    if(Math.hypot(140-d.x,768-d.y)<75&&this.cargo.length>0){
       const mult=this.boost>0?2:1;
-      const gain=this.cargo*6*mult;
-      this.st.cash+=gain;this.st.totalCash+=gain;
-      TD.track("sell",{amount:gain,cargo:this.cargo,boost:mult>1,total_cash:this.st.totalCash});
-      toast("💵 +$"+gain+(mult>1?" (2배!)":""));
-      this.cargo=0;this.save();this.hud();this.tryUnlockZone2();
+      const amount=this.cargo.reduce((a,b)=>a+b,0)*mult;
+      this.st.cash+=amount;this.st.totalCash+=amount;
+      TD.track("sell",{amount,count:this.cargo.length,boost:mult>1,total_cash:this.st.totalCash});
+      toast("💵 +$"+fmt(amount)+(mult>1?" (2배!)":""));
+      this.cargo=[];this.save();this.hud();
     }
     if(this.boost>0)this.boost--;
-    // 불도저
+    // ===== 홈 화살표 (판매존 안내) =====
+    if(this.cargo.length>0){
+      const tx=140,ty=760,dd=Math.hypot(tx-d.x,ty-d.y);
+      if(dd>120){
+        const ax=d.x+(tx-d.x)/dd*70,ay=d.y+(ty-d.y)/dd*70;
+        c.fillStyle="rgba(255,255,255,.9)";c.font="800 22px sans-serif";
+        c.save();c.translate(ax,ay);c.rotate(Math.atan2(ty-d.y,tx-d.x)+Math.PI/2);c.fillText("▼",0,0);c.restore();
+        c.font="800 13px sans-serif";c.fillText(Math.round(dd/8)+"m",ax,ay+18);}}
+    // ===== 불도저 =====
     c.save();c.translate(d.x,d.y);c.rotate(d.ang+Math.PI/2);
-    c.font="44px serif";c.textAlign="center";c.fillText("🚜",0,14);c.restore();
-    // 적재 게이지
+    c.font="44px serif";c.fillText("🚜",0,14);
+    if(this.boost>0){c.font="18px serif";c.fillText("🔥",0,-26);}
+    c.restore();
     c.fillStyle="#000a";c.fillRect(d.x-22,d.y+28,44,6);
-    c.fillStyle="#6ec1ff";c.fillRect(d.x-22,d.y+28,44*(this.cargo/this.st.cap),6);
-    // 안내
-    c.fillStyle="rgba(255,255,255,.75)";c.font="12.5px sans-serif";
-    c.fillText("드래그로 이동 · 광석에 닿으면 채굴 · 판매 존에서 현금화",W/2,806);
+    c.fillStyle="#6ec1ff";c.fillRect(d.x-22,d.y+28,44*(this.cargo.length/this.st.cap),6);
+    c.fillStyle="rgba(255,255,255,.85)";c.font="12.5px sans-serif";
+    c.fillText("드래그로 이동 · 블록을 부수고 트럭에 판매",W/2,690);
     requestAnimationFrame(()=>this.loop());
   }
 };
